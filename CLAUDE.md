@@ -744,6 +744,16 @@ Các bản đã cài trên máy này: **Revit 2027.3** (kiểm 2026-10-27; khôn
     - Mới thử trên kết quả cũ (`_tmp\hs_agent_cai_tien\`), chưa dùng trong việc thật (`Cần xác nhận lại`).
     - Chưa làm ảnh đánh số tại chỗ lỗi: cần sửa `chay_hs.py`. Không sửa lúc chuỗi G19 Side 17 → 19 (sáng 17/11) đang chạy,
       vì mỗi phiên đọc lại file này.
+  - **G19 Side lượt 3 Định vị cửa + Chi tiết cửa** (2026-11-21, trên bản chép mới `G19_A_Side` ổ A: 20/11 18:59 + link B2-L2
+    18:54, người dùng cho chép): KTS đã đổi khung tên (`G19_Khung A1_TKCS`, ô giai đoạn in TKCS), mặt bằng `TẦNG 4-32` →
+    `TẦNG 4`, Type Mark cửa. Định vị cửa 4 tờ A_TC.22.01 – 04 (1:150, `TC.22.MBDV Cua`); chi tiết 13 vách kính + 12 cửa đi + 5 cửa
+    sổ → A_TC.14.01 – 12; kiểm tra 6 / 16 tờ ĐẠT (lỗi trình bày chỉ báo). Bàn giao `_tmp\hs_agent\02_G19_Side\ban_giao\59_*.rvt`
+    – `63_*.rvt`, báo cáo `61_*.md`, nhật ký `02_G19_Side\nhat_ky.md`. Phiên chi tiết cửa Revit nền thoát giữa chừng 1 lần (sau
+    55 phút), chạy lại thì qua. Người dùng nhận lượt 3 và bảo sang lượt 4 (không nói chữ "duyệt").
+  - **G19 Side lượt 4 Định vị lan can, louver** (2026-11-21 19:33 – 19:50, 1 phiên từ file lượt 3): template `TC.25DV lancan
+    louver` 1:150, A_TC.25.01 – 04; tầng 3, 4 tag 17 lan can + 20 louver (LV = lam thép lô gia + cửa sổ lật SA.L), tầng 1 / 2
+    5 / 9 lan can chưa có Mark (chỉ liệt kê), tầng 4 thêm 1. Bàn giao `ban_giao\64_*.rvt` (lượt 3 + 4) – `67_*.json`, báo cáo
+    `66_*.md`. Người dùng chưa duyệt (`Cần xác nhận lại`).
 - `ARV_MBTuongXayTang_v1.dyn` (bộ AI REVIT `AI REVIT\TUONG XAY\` của đồng nghiệp, người dùng yêu cầu áp dụng 2026-11-04;
   bản gốc giữ nguyên, bản dùng ở `scripts\dynamo\`):
   - Chức năng: mặt bằng TƯỜNG XÂY (định vị tường) cả tầng theo mẫu FPT P5 A.CD.04.07: view mới chép thông số template
