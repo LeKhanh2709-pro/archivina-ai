@@ -1,0 +1,629 @@
+{
+ "ten": "G19 Side – chống thấm, ngăn cháy lan, định vị cửa + chi tiết cửa, định vị lan can louver (4 lượt đã duyệt 20 – 30/11)",
+ "ghi_chu": "Sinh 2026-11-30 bằng _tmp\\hs_agent\\02_G19_Side\\viec\\tao_ho_so_duyet_g19.py. Lượt 1 chống thấm (file 50, duyệt 20/11) + lượt 2 ngăn cháy lan (file 56): template CD.20.MBChongTham / CD.26MBChongchaylan, không dùng CAD link (mặt bằng tầng 1 có CAD NEN GT.dwg). Lượt 3 định vị cửa (TC.22.MBDV Cua) + chi tiết cửa 4 nhóm (phiên 118 – 121, file 59) + lượt 4 lan can louver (TC.25DV lancan louver, file 64). Mọi mặt bằng 1:150 (template khoá). Số hiệu A_TC.20 / 26 / 22 / 25 / 14 do Claude chọn – Cần xác nhận lại. Chi tiết cửa: đối tượng ghi theo Mark (vách kính) / Type Mark (cửa) + loại + tầng + id đã chọn lúc duyệt; nút tìm lại trong file đang mở.",
+ "nhan_file": [
+  "G19_A_Side"
+ ],
+ "tag_cua": "goc",
+ "chung": {
+  "giai_doan": "03_TKBVTC",
+  "kho": "A1",
+  "khung_ten": "G19_Khung A1_TKCS : G19_Khung A1_TKCS",
+  "ti_le": 150
+ },
+ "nut": {
+  "ChongTham": {
+   "template": "CD.20.MBChongTham",
+   "hang_muc": "12_ChiTietChongTham",
+   "khong_dung_cad": true
+  },
+  "NganChay": {
+   "template": "CD.26MBChongchaylan",
+   "hang_muc": "01_MatBang",
+   "khong_dung_cad": true
+  },
+  "TagCua": {
+   "template": "TC.22.MBDV Cua",
+   "hang_muc": "01_MatBang"
+  },
+  "LanCanLouver": {
+   "template": "TC.25DV lancan louver",
+   "hang_muc": "13_ChiTietLanCanLuver"
+  },
+  "ChiTietCua": {
+   "hang_muc": "14_ChiTietCua"
+  }
+ },
+ "mat_bang": [
+  {
+   "view": "MẶT BẰNG TẦNG 1",
+   "viec": {
+    "ChongTham": {
+     "so": "A_TC.20.01",
+     "ten": "MẶT BẰNG CHỐNG THẤM TẦNG 1"
+    },
+    "NganChay": {
+     "so": "A_TC.26.01",
+     "ten": "MẶT BẰNG NGĂN CHÁY LAN TẦNG 1"
+    },
+    "TagCua": {
+     "so": "A_TC.22.01",
+     "ten": "MẶT BẰNG ĐỊNH VỊ CỬA TẦNG 1"
+    },
+    "LanCanLouver": {
+     "so": "A_TC.25.01",
+     "ten": "MẶT BẰNG ĐỊNH VỊ LAN CAN, LOUVER TẦNG 1"
+    }
+   }
+  },
+  {
+   "view": "TẦNG 2",
+   "viec": {
+    "ChongTham": {
+     "so": "A_TC.20.02",
+     "ten": "MẶT BẰNG CHỐNG THẤM TẦNG 2"
+    },
+    "NganChay": {
+     "so": "A_TC.26.02",
+     "ten": "MẶT BẰNG NGĂN CHÁY LAN TẦNG 2"
+    },
+    "TagCua": {
+     "so": "A_TC.22.02",
+     "ten": "MẶT BẰNG ĐỊNH VỊ CỬA TẦNG 2"
+    },
+    "LanCanLouver": {
+     "so": "A_TC.25.02",
+     "ten": "MẶT BẰNG ĐỊNH VỊ LAN CAN, LOUVER TẦNG 2"
+    }
+   }
+  },
+  {
+   "view": "MẶT BẰNG TẦNG 3",
+   "viec": {
+    "ChongTham": {
+     "so": "A_TC.20.03",
+     "ten": "MẶT BẰNG CHỐNG THẤM TẦNG 3"
+    },
+    "NganChay": {
+     "so": "A_TC.26.03",
+     "ten": "MẶT BẰNG NGĂN CHÁY LAN TẦNG 3"
+    },
+    "TagCua": {
+     "so": "A_TC.22.03",
+     "ten": "MẶT BẰNG ĐỊNH VỊ CỬA TẦNG 3"
+    },
+    "LanCanLouver": {
+     "so": "A_TC.25.03",
+     "ten": "MẶT BẰNG ĐỊNH VỊ LAN CAN, LOUVER TẦNG 3"
+    }
+   }
+  },
+  {
+   "view": "TẦNG 4",
+   "viec": {
+    "ChongTham": {
+     "so": "A_TC.20.04",
+     "ten": "MẶT BẰNG CHỐNG THẤM TẦNG 4"
+    },
+    "NganChay": {
+     "so": "A_TC.26.04",
+     "ten": "MẶT BẰNG NGĂN CHÁY LAN TẦNG 4"
+    },
+    "TagCua": {
+     "so": "A_TC.22.04",
+     "ten": "MẶT BẰNG ĐỊNH VỊ CỬA TẦNG 4-32"
+    },
+    "LanCanLouver": {
+     "so": "A_TC.25.04",
+     "ten": "MẶT BẰNG ĐỊNH VỊ LAN CAN, LOUVER TẦNG 4-32"
+    }
+   }
+  }
+ ],
+ "chi_tiet_cua": [
+  {
+   "nhan": "vách kính tầng 1 (13)",
+   "view": "MẶT BẰNG TẦNG 1",
+   "so": "A_TC.14.01",
+   "ten": "CHI TIẾT CỬA",
+   "so_vk": "",
+   "ten_vk": "CHI TIẾT VÁCH KÍNH",
+   "doi_tuong": [
+    {
+     "mark": "T1-VK.02",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003257793",
+     "fire": ""
+    },
+    {
+     "mark": "T1-VK.03",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003277335",
+     "fire": ""
+    },
+    {
+     "mark": "T1-VK.04.2",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003259794",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-01",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003283757",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-02",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003284298",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-03",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003284827",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-04",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003258854",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-05",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003276696",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-06",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003275996",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-07",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003276411",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-08",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003276548",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-09",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003279129",
+     "fire": ""
+    },
+    {
+     "mark": "VKT1-10",
+     "nhom": "Vách kính",
+     "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003275733",
+     "fire": ""
+    }
+   ]
+  },
+  {
+   "nhan": "cửa đi nhóm 1 (18)",
+   "view": "MẶT BẰNG TẦNG 1",
+   "so": "A_TC.14.01",
+   "ten": "CHI TIẾT CỬA",
+   "so_vk": "",
+   "ten_vk": "CHI TIẾT VÁCH KÍNH",
+   "doi_tuong": [
+    {
+     "mark": "40",
+     "nhom": "Cửa đi",
+     "loai": "Pix_KC_R21_Dr_LoCua : Pix_KC_Cua_LoiThang_1200x2300",
+     "tang": "TẦNG 1",
+     "id_ghep": "31912550000510250",
+     "fire": "E30"
+    },
+    {
+     "mark": "DCA-01",
+     "nhom": "Cửa đi",
+     "loai": "D2AG_OP_1C : DCA01_2100X2200",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003280153",
+     "fire": "EI30"
+    },
+    {
+     "mark": "DCA-02",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB : DS02B_1000X2200_EI60",
+     "tang": "TẦNG 32",
+     "id_ghep": "31901580004356415",
+     "fire": ""
+    },
+    {
+     "mark": "DF02-F",
+     "nhom": "Cửa đi",
+     "loai": "D2A_ST_OP_TB : DF02_1430X2200",
+     "tang": "TẦNG 2",
+     "id_ghep": "31901580003201159",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DF-01",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB : DF01-F_1400X2200_EI60",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003204882",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DF-03",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB : DF01-F_1050X2200_EI60",
+     "tang": "HẦM 2",
+     "id_ghep": "31901580003207169",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DF-04",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_OP : DF04_1350X2200",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003205909",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DF-05",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_OP_KT : DF05_1050X2200",
+     "tang": "TẦNG 2",
+     "id_ghep": "31901580004037096",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DS-01",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_OP : DS01.-F_950X2200",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003259389",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DS-02",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB_TayGat : DS03_1200X2200_EI60",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003283075",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DS-03",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB_TayGat : DS03A_1800X2200_EI70",
+     "tang": "HẦM 1",
+     "id_ghep": "31901580003246086",
+     "fire": "EI60"
+    },
+    {
+     "mark": "DS-04",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB : DS02B_1000X2200_EI60",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003720166",
+     "fire": ""
+    },
+    {
+     "mark": "DS-05",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_OP : DS05_950X2200",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003204601",
+     "fire": ""
+    },
+    {
+     "mark": "DS-06",
+     "nhom": "Cửa đi",
+     "loai": "D2_ST_OP_TB_TayGat : DS06_1200X2200_EI70",
+     "tang": "TẦNG TUM",
+     "id_ghep": "31901580003332440",
+     "fire": "EI70"
+    },
+    {
+     "mark": "DW01",
+     "nhom": "Cửa đi",
+     "loai": "D1_WO_OP2 : DW01_800X2200 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580004034469",
+     "fire": ""
+    },
+    {
+     "mark": "DW02",
+     "nhom": "Cửa đi",
+     "loai": "D1_WO_OP2 : DW01_900X2200 2",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580004026037",
+     "fire": ""
+    },
+    {
+     "mark": "DW03",
+     "nhom": "Cửa đi",
+     "loai": "D1_WO_OP1 : DW01_1000X2200",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003275231",
+     "fire": ""
+    },
+    {
+     "mark": "DW04",
+     "nhom": "Cửa đi",
+     "loai": "AV_Cửa Nhôm kính hai cánh mở trượt : DA01_1800X2450_T180",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003296941",
+     "fire": ""
+    }
+   ]
+  },
+  {
+   "nhan": "cửa đi nhóm 2 (14)",
+   "view": "MẶT BẰNG TẦNG 1",
+   "so": "A_TC.14.01",
+   "ten": "CHI TIẾT CỬA",
+   "so_vk": "",
+   "ten_vk": "CHI TIẾT VÁCH KÍNH",
+   "doi_tuong": [
+    {
+     "mark": "DW05-G",
+     "nhom": "Cửa đi",
+     "loai": "D1_WO_OP2 : DW01_1100X2200",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580004027748",
+     "fire": ""
+    },
+    {
+     "mark": "DW-03",
+     "nhom": "Cửa đi",
+     "loai": "D1_WO_OP1 : DW03_1000X2200",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901860003275232",
+     "fire": "EI30"
+    },
+    {
+     "mark": "E32",
+     "nhom": "Cửa đi",
+     "loai": "Pix_KC_R21_Dr_LoCua : Pix_KC_Cua_LoiThang_1210x2300",
+     "tang": "TẦNG 1",
+     "id_ghep": "31912550000510251",
+     "fire": ""
+    },
+    {
+     "mark": "E33",
+     "nhom": "Cửa đi",
+     "loai": "Pix_KC_R21_Dr_LoCua : Pix_KC_Cua_LoiThang_1300x2300",
+     "tang": "TẦNG 1",
+     "id_ghep": "31912550000510257",
+     "fire": ""
+    },
+    {
+     "mark": "RNC01",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_RO_CC : RNC01_2000x2200",
+     "tang": "HẦM 1",
+     "id_ghep": "31901580003240131",
+     "fire": "EI60"
+    },
+    {
+     "mark": "RNC02",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_RO_CC : RNC01_5500",
+     "tang": "HẦM 1",
+     "id_ghep": "31901580003240134",
+     "fire": "EI60"
+    },
+    {
+     "mark": "RNC03",
+     "nhom": "Cửa đi",
+     "loai": "D1_ST_RO_CC : RNC01_6200x2200",
+     "tang": "HẦM 2",
+     "id_ghep": "31901580003217174",
+     "fire": "EI60"
+    },
+    {
+     "mark": "RNC04",
+     "nhom": "Cửa đi",
+     "loai": "AV-Cửa Cuốn : CC2-2250x2500",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003280444",
+     "fire": "E60"
+    },
+    {
+     "mark": "VCC01",
+     "nhom": "Cửa đi",
+     "loai": "D2AG_OP_1C : VCC01-F_1400X2200",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003274491",
+     "fire": "EIW30"
+    },
+    {
+     "mark": "VKD03-F2D",
+     "nhom": "Cửa đi",
+     "loai": "D1_WO_OP1 : DW01_830X2200",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003275219",
+     "fire": ""
+    },
+    {
+     "mark": "VKD03-F2R",
+     "nhom": "Cửa đi",
+     "loai": "AV_Cửa Nhôm kính hai cánh mở trượt : DA01_2200X2450_T180",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003296945",
+     "fire": ""
+    },
+    {
+     "mark": "VKD03-F2S",
+     "nhom": "Cửa đi",
+     "loai": "AV_Cửa Nhôm kính hai cánh mở trượt : DA01_2000X2450_T180",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901860003296947",
+     "fire": ""
+    },
+    {
+     "mark": "VKD03-H",
+     "nhom": "Cửa đi",
+     "loai": "CD_1C_M.V_H55_M02 : CD_1C_M.V_H55_M02",
+     "tang": "TẦNG 1",
+     "id_ghep": "31901580003287350",
+     "fire": ""
+    },
+    {
+     "mark": "VNK-01",
+     "nhom": "Cửa đi",
+     "loai": "D2AG_OP_2C : VKCC 03_1450X2400_EI60",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003693901",
+     "fire": "EI30"
+    }
+   ]
+  },
+  {
+   "nhan": "cửa sổ (11)",
+   "view": "MẶT BẰNG TẦNG 1",
+   "so": "A_TC.14.01",
+   "ten": "CHI TIẾT CỬA",
+   "so_vk": "",
+   "ten_vk": "CHI TIẾT VÁCH KÍNH",
+   "doi_tuong": [
+    {
+     "mark": "37",
+     "nhom": "Cửa sổ",
+     "loai": "W2_AG_FL1_DX : W2_1800X2350",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901860003333532",
+     "fire": ""
+    },
+    {
+     "mark": "38",
+     "nhom": "Cửa sổ",
+     "loai": "W2_AG_FL1_DX : W2_2200X2350",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901860003333541",
+     "fire": ""
+    },
+    {
+     "mark": "39",
+     "nhom": "Cửa sổ",
+     "loai": "W2_AG_FL1_DX : W2_2400X2350",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003333523",
+     "fire": ""
+    },
+    {
+     "mark": "42",
+     "nhom": "Cửa sổ",
+     "loai": "AV-Lam Thép Logia1 : 1250X3150",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003364328",
+     "fire": ""
+    },
+    {
+     "mark": "43",
+     "nhom": "Cửa sổ",
+     "loai": "AV-Lam Thép Logia1 : 2400X3150",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901900003363463",
+     "fire": ""
+    },
+    {
+     "mark": "44",
+     "nhom": "Cửa sổ",
+     "loai": "AV-Lam Thép Logia1 : 1300X3150",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901860003364434",
+     "fire": ""
+    },
+    {
+     "mark": "47",
+     "nhom": "Cửa sổ",
+     "loai": "AV-CuaSowc : SA01-740x1000",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901900003369009",
+     "fire": ""
+    },
+    {
+     "mark": "52",
+     "nhom": "Cửa sổ",
+     "loai": "SA.L cua so lat+50 : SA.L1_1100X2660",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003693902",
+     "fire": ""
+    },
+    {
+     "mark": "53",
+     "nhom": "Cửa sổ",
+     "loai": "SA.1 : W1_650X2350",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901900003369019",
+     "fire": ""
+    },
+    {
+     "mark": "SA.L1",
+     "nhom": "Cửa sổ",
+     "loai": "SA.L cua so lat+50 : SA.L1_800X2660",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901820003715971",
+     "fire": ""
+    },
+    {
+     "mark": "SA.L2",
+     "nhom": "Cửa sổ",
+     "loai": "SA.L cua so lat+50 : SA.L2_1400X2660",
+     "tang": "TẦNG 3",
+     "id_ghep": "31901900003579431",
+     "fire": ""
+    }
+   ]
+  }
+ ],
+ "link_mark_vk": {
+  "file": "G19_A_B2-L2",
+  "mark": [
+   "T1-VK.04.2",
+   "VKT1-01",
+   "VKT1-02",
+   "VKT1-03",
+   "VKT1-04",
+   "VKT1-05",
+   "VKT1-06",
+   "VKT1-07",
+   "VKT1-08",
+   "VKT1-09",
+   "VKT1-10"
+  ]
+ }
+}

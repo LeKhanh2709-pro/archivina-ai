@@ -32,9 +32,27 @@
 #   - Log đầy đủ: Documents\ARV_Logs\ho_so_duyet\ho_so_duyet_<giờ>.txt
 # Biến môi trường chỉ dùng khi thử nền: ARV_HO_SO_DUYET_LOG (thư mục log gốc), ARV_HOI_ANH (vẽ bảng kiểm ra PNG, coi như
 # bấm Chạy), ARV_HO_SO_DUYET_KHONG_NHOM=1 (không dùng TransactionGroup), ARV_HO_SO_DUYET_CHI = "<view>|<nút>;..." (chỉ
-# chạy các mục đó), ARV_HO_SO_DUYET_TAG = mau / chu / gon / 2o / goc (kiểu tag thay lựa chọn trong bảng).
+# chạy các mục đó), ARV_HO_SO_DUYET_TAG = mau / chu / gon / 2o / goc (kiểu tag thay lựa chọn trong bảng),
+# ARV_HO_SO_DUYET_LUU = 1 / 0 (ô "Lưu file sau mỗi mục" thay lựa chọn trong bảng).
+#
+# Thêm 2026-11-30 (G19 Side; người dùng sau lượt 4: "hãy tạo 1 nút để t bấm 1 cái là các bản vẽ đã làm chuyển sang file
+# chính của t") – các hồ sơ cũ (HQV) chạy như trước:
+#   - "them_in" / "khong_dung_cad" của mục mặt bằng (như agent hs-tkbvtc): ô nhập thêm của lõi, vd. IN[21] = Không dùng
+#     CAD link (Chống thấm / Ngăn cháy lan).
+#   - "chi_tiet_cua": mỗi nhóm = 1 lần bấm nút Chi tiết cửa (Archivina) với danh sách đối tượng đã duyệt (Mark vách kính /
+#     Type Mark cửa + loại + tầng + id lúc duyệt). Nút tìm lại từng đối tượng trong file đang mở (đúng id → cùng Mark cùng
+#     tầng cùng loại → cùng Mark), truyền IN[0] cho lõi; không tìm thấy thì liệt kê. Cửa Fire Rating / thang máy / louver
+#     lõi tự bỏ qua như lúc duyệt; loại đã có chi tiết thì lõi không làm lại.
+#   - "dat_mark_vk" (hồ sơ của FILE LINK, vd. G19_A_B2-L2): đặt Mark vách kính đúng như bản chép link đã duyệt – tìm vách theo
+#     id, kiểm loại / dài / cao / vị trí; chỉ đặt khi Mark trống, Mark khác thì giữ nguyên và báo. Không sửa gì khác.
+#   - Ô "Lưu file (Save) sau mỗi mục": mỗi mục 1 TransactionGroup rồi doc.Save() (file local / file thường; không
+#     Synchronize). Chạy chi tiết cửa mất nhiều giờ – Revit dừng giữa chừng thì mở lại bấm tiếp, mục đã xong không làm lại.
+#   - Lõi Chi tiết cửa nạp CÓ VÁ (va_loi_ctc, chỉ lúc chạy qua nút này, file Archivina không đổi): tìm bản vẽ có lưới ô /
+#     khung tên theo OwnerViewId thay cho FilteredElementCollector(doc, <bản vẽ>.Id) – cách cũ bắt Revit dựng lại hình mọi
+#     bản vẽ của model (36 phút / nhóm ở G19 Side) rồi treo vì hết RAM.
 import io
 import os
+import re
 import sys
 import json
 import glob
@@ -71,12 +89,25 @@ NUT = {
                "ham": "hoi", "in_tpl": 28, "in_tl": 29, "in_log": 10, "log": "tag_cua"},
 }
 THU_TU = ("ChongTham", "NganChay", "LanCanLouver", "TagCua")
+# 2026-11-30: việc không theo mặt bằng (không nằm trong NUT để vòng thay hộp thoại của 4 nút mặt bằng giữ nguyên)
+NUT_THEM = {
+    "ChiTietCua": {"nhan": u"Chi tiết cửa"},
+    "DatMarkVK": {"nhan": u"Đặt Mark vách kính"},
+}
+CHIA_ID = 10000000000          # id ghép phần tử link = id link instance × CHIA_ID + id phần tử (như lõi Chi tiết cửa)
 # Dòng báo cáo của lõi đưa vào bảng tóm tắt (đủ ở file log)
 DONG_CHINH = (u"ĐÃ VẼ", u"ĐÃ ĐẶT", u"Đã đặt mặt bằng", u"Đã tag", u"Dùng sheet trống", u"Số hiệu '", u"CẦN XEM LẠI",
               u"LỖI", u"Traceback", u"Phòng ướt theo CAD", u"Trục / hộp kỹ thuật cần hatch", u"Không có ", u"Chưa có ",
               u"Bản xếp lại", u"Kiểu tag", u"Đã đổi ",
               # 2026-11-14: vách kính tag bằng Mark, cửa nằm trong vách kính không tag / không thống kê
-              u"Không tag ", u"Đã xoá ", u"Còn ", u"== TAG VÁCH KÍNH", u"đã có tag", u"đã tag ", u"Bảng '")
+              u"Không tag ", u"Đã xoá ", u"Còn ", u"== TAG VÁCH KÍNH", u"đã có tag", u"đã tag ", u"Bảng '",
+              # 2026-11-30: chi tiết cửa, đặt Mark vách kính, lưu file
+              u"Bỏ qua", u"Tạo sheet mới", u"Đặt vào sheet", u"Type này đã có chi tiết", u"Số cửa / vách kính đã chọn",
+              u"Đối tượng:", u"KHÔNG THẤY", u"Mark ", u"Đã lưu", u"Không lưu")
+
+
+def nhan_nut(nut):
+    return (NUT.get(nut) or NUT_THEM.get(nut) or {}).get("nhan", nut)
 _DANG = {}          # mục đang chạy (hàm trả lời hộp thoại đọc ở đây)
 _TAG_IN = {}        # ô nhập thêm cho nút Định vị + tag cửa theo kiểu tag đang chọn (vd. {30: True} = tag 2 ô kiểu cũ)
 # Kiểu tag cửa: (mã, chữ hiện trong bảng kiểm). Từ 2026-11-14 mọi kiểu chạy lõi của Archivina (xem đầu file).
@@ -128,7 +159,7 @@ def doc_cau_hinh():
         try:
             with io.open(p, "r", encoding="utf-8-sig") as f:
                 d = json.load(f)
-            if d.get("mat_bang"):
+            if d.get("mat_bang") or d.get("chi_tiet_cua") or d.get("dat_mark_vk"):
                 d["_ma"] = os.path.splitext(os.path.basename(p))[0]
                 ds.append((p, d))
         except Exception:
@@ -163,11 +194,266 @@ def cac_muc(ch):
             d.update(chung)
             d.update((ch.get("nut") or {}).get(nut, {}))
             d.update(rieng)
+            # 2026-11-30: ô nhập thêm của lõi (như agent hs-tkbvtc); khong_dung_cad = IN[21] Không dùng CAD link
+            them = dict((int(k), v) for k, v in (d.get("them_in") or {}).items())
+            if d.get("khong_dung_cad") and nut in ("ChongTham", "NganChay"):
+                them[21] = True
             ra.append({"view": mb["view"], "nut": nut, "so": (d.get("so") or u"").strip(),
                        "ten": (d.get("ten") or u"").strip(), "tpl": (d.get("template") or u"").strip(),
                        "tl": int(d.get("ti_le") or 0), "gd": d.get("giai_doan") or u"", "hm": d.get("hang_muc") or u"",
-                       "kho": d.get("kho") or u"A1", "kt": d.get("khung_ten") or u""})
+                       "kho": d.get("kho") or u"A1", "kt": d.get("khung_ten") or u"", "them_in": them})
+    # 2026-11-30: chi tiết cửa – mỗi nhóm 1 lần bấm nút Chi tiết cửa, theo thứ tự trong hồ sơ (sau các mặt bằng)
+    for ct in ch.get("chi_tiet_cua", []):
+        d = {}
+        d.update(chung)
+        d.update((ch.get("nut") or {}).get("ChiTietCua", {}))
+        d.update(ct)
+        ra.append({"view": ct.get("view") or u"", "nut": "ChiTietCua", "so": (d.get("so") or u"").strip(),
+                   "ten": (d.get("ten") or u"CHI TIẾT CỬA").strip(), "tpl": u"", "tl": 0,
+                   "gd": d.get("giai_doan") or u"", "hm": d.get("hang_muc") or u"", "kho": d.get("kho") or u"A1",
+                   "kt": d.get("khung_ten") or u"", "so_vk": (d.get("so_vk") or u"").strip(),
+                   "ten_vk": (d.get("ten_vk") or u"CHI TIẾT VÁCH KÍNH").strip(), "nhan": ct.get("nhan") or u"",
+                   "doi_tuong": list(ct.get("doi_tuong") or []), "mark_link": (ch.get("link_mark_vk") or {}),
+                   "them_in": dict((int(k), v) for k, v in (d.get("them_in") or {}).items())})
+    # 2026-11-30: đặt Mark vách kính (hồ sơ của file link) – 1 mục
+    if ch.get("dat_mark_vk"):
+        ra.append({"view": u"", "nut": "DatMarkVK", "so": u"", "ten": u"", "tpl": u"", "tl": 0, "gd": u"", "hm": u"",
+                   "kho": u"", "kt": u"", "nhan": u"%d vách" % len(ch["dat_mark_vk"]), "vach": list(ch["dat_mark_vk"]),
+                   "them_in": {}})
     return ra
+
+
+# ---------------------------------------------------------------- chi tiết cửa / Mark vách kính (2026-11-30)
+
+def _mm(x):
+    return DB.UnitUtils.ConvertFromInternalUnits(x, DB.UnitTypeId.Millimeters)
+
+
+def _la_vach(e):
+    try:
+        return e is not None and e.GetType().Name == "Wall" and e.CurtainGrid is not None
+    except Exception:
+        return False
+
+
+def _loai(e):
+    try:
+        t = e.Document.GetElement(e.GetTypeId())
+        return u"%s : %s" % (getattr(t, "FamilyName", u"") or u"", _ten(t)) if t is not None else u"-"
+    except Exception:
+        return u"-"
+
+
+def _khoa(e):
+    """("vk", Mark) cho vách kính / ("cua", Type Mark) cho cửa đi, cửa sổ / None – như agent hs-tkbvtc lúc duyệt. Cửa nằm
+    trong vách kính không tính (chi tiết theo vách)."""
+    try:
+        if _la_vach(e):
+            p = e.get_Parameter(DB.BuiltInParameter.ALL_MODEL_MARK)
+            return ("vk", ((p.AsString() if p else None) or u"").strip())
+        if e.Category is None or e.Category.Id.Value not in (int(DB.BuiltInCategory.OST_Doors),
+                                                            int(DB.BuiltInCategory.OST_Windows)):
+            return None
+        try:
+            if _la_vach(e.Host):
+                return None
+        except Exception:
+            pass
+        t = e.Document.GetElement(e.GetTypeId())
+        p = t.get_Parameter(DB.BuiltInParameter.ALL_MODEL_TYPE_MARK) if t is not None else None
+        return ("cua", ((p.AsString() if p else None) or u"").strip())
+    except Exception:
+        return None
+
+
+class DsCua(object):
+    """Danh mục cửa đi / cửa sổ / vách kính của file đang mở + mọi link đã nạp (mỗi file link duyệt 1 lần)."""
+
+    def __init__(self, doc):
+        self.doc = doc
+        self.cao_do = dict((lv.Name, lv.Elevation) for lv in DB.FilteredElementCollector(doc).OfClass(DB.Level))
+        self.links = []
+        for li in DB.FilteredElementCollector(doc).OfClass(DB.RevitLinkInstance):
+            try:
+                if li.GetLinkDocument() is not None:
+                    self.links.append(li)
+            except Exception:
+                pass
+        self._bang_doc = {}
+
+    def _bang(self, d):
+        k = u"%s|%s" % (d.PathName, d.Title)
+        if k not in self._bang_doc:
+            b = {}
+            for bic in (DB.BuiltInCategory.OST_Doors, DB.BuiltInCategory.OST_Windows, DB.BuiltInCategory.OST_Walls):
+                for e in DB.FilteredElementCollector(d).OfCategory(bic).WhereElementIsNotElementType():
+                    kh = _khoa(e)
+                    if kh and kh[1]:
+                        b.setdefault(kh, []).append(e)
+            self._bang_doc[k] = b
+        return self._bang_doc[k]
+
+    def ung_vien(self, kh):
+        """[(phần tử, link instance | None, cao độ tầng trong file đang mở (ft) | None)]"""
+        ra = []
+        for e in self._bang(self.doc).get(kh, []):
+            lv = self.doc.GetElement(e.LevelId)
+            ra.append((e, None, lv.Elevation if lv is not None else None))
+        for li in self.links:
+            ld = li.GetLinkDocument()
+            ds = self._bang(ld).get(kh, [])
+            if not ds:
+                continue
+            oz = li.GetTotalTransform().Origin.Z
+            for e in ds:
+                lv = ld.GetElement(e.LevelId)
+                ra.append((e, li, lv.Elevation + oz if lv is not None else None))
+        return ra
+
+    def theo_id(self, ig):
+        lid, eid = divmod(int(ig), CHIA_ID)
+        if not lid:
+            return self.doc.GetElement(DB.ElementId(eid)), None
+        li = self.doc.GetElement(DB.ElementId(lid))
+        try:
+            ld = li.GetLinkDocument() if li is not None and li.GetType().Name == "RevitLinkInstance" else None
+        except Exception:
+            ld = None
+        return (ld.GetElement(DB.ElementId(eid)) if ld is not None else None), li
+
+    def tim(self, r):
+        """1 đối tượng đã duyệt → (id ghép | None, cách tìm). Thứ tự: đúng id lúc duyệt (cùng Mark + cùng loại) → cùng
+        Mark: ưu tiên cùng tầng, cùng loại, rồi id nhỏ."""
+        kh = ("vk" if r.get("nhom") == u"Vách kính" else "cua", u"%s" % r["mark"])
+        try:
+            ig = int(r.get("id_ghep") or 0)
+        except Exception:
+            ig = 0
+        if ig:
+            try:
+                e, li = self.theo_id(ig)
+                if e is not None and _khoa(e) == kh and _loai(e) == r.get("loai"):
+                    return ig, u"đúng đối tượng đã duyệt"
+            except Exception:
+                pass
+        uv = self.ung_vien(kh)
+        if not uv:
+            return None, u"KHÔNG THẤY trong file đang mở và các link đã nạp"
+        z = self.cao_do.get(r.get("tang"))
+
+        def diem(x):
+            e, li, ze = x
+            return (0 if (z is not None and ze is not None and abs(ze - z) < 0.02) else 1,
+                    0 if _loai(e) == r.get("loai") else 1, li.Id.Value if li is not None else 0, e.Id.Value)
+        uv.sort(key=diem)
+        e, li, ze = uv[0]
+        d = diem(uv[0])
+        cach = u"cùng Mark" + (u"" if d[0] == 0 else u", KHÁC TẦNG duyệt (%s)" % r.get("tang")) + (
+            u"" if d[1] == 0 else u", KHÁC LOẠI duyệt (nay %s)" % _loai(e))
+        return (li.Id.Value * CHIA_ID if li is not None else 0) + e.Id.Value, cach
+
+
+def _ten_view_ct(r):
+    """Tên view mặt đứng lõi Chi tiết cửa tạo cho đối tượng (như ten_view_hop_le của lõi)."""
+    import re
+    s = u"%s %s - MẶT ĐỨNG" % (u"CT VÁCH KÍNH" if r.get("nhom") == u"Vách kính" else u"CT CỬA", r["mark"])
+    return re.sub(u"[\\\\:{}\\[\\]|;<>?`~]", u"", s).strip()
+
+
+def sheet_chi_tiet(doc, m):
+    """Số hiệu các bản vẽ đang chứa chi tiết của nhóm m (theo tên view mặt đứng)."""
+    ten = set(_ten_view_ct(r) for r in m["doi_tuong"])
+    ra = set()
+    for v in DB.FilteredElementCollector(doc).OfClass(DB.View):
+        if not v.IsTemplate and v.Name in ten:
+            s = so_sheet_cua(v)
+            if s:
+                ra.add(s)
+    return sorted(ra)
+
+
+def tim_vach_mark(doc, r, vach_ds):
+    """1 dòng đặt Mark → (vách | None, cách). Đúng id: cùng loại, dài / cao lệch ≤ 20 mm, tâm lệch ≤ 100 mm; không thì vách
+    cùng loại + dài + cao có tâm lệch ≤ 300 mm (gần nhất)."""
+    import math
+
+    def lech(w):
+        if not _la_vach(w) or _loai(w) != r["loai"]:
+            return None
+        try:
+            cv = w.Location.Curve
+            bb = w.get_BoundingBox(None)
+            if abs(_mm(cv.Length) - r["dai"]) > 20 or abs(_mm(bb.Max.Z - bb.Min.Z) - r["cao"]) > 20:
+                return None
+            g = cv.GetEndPoint(0).Add(cv.GetEndPoint(1)).Multiply(0.5)
+            return math.hypot(_mm(g.X) - r["x"], _mm(g.Y) - r["y"])
+        except Exception:
+            return None
+    w = doc.GetElement(DB.ElementId(int(r["id"])))
+    d = lech(w) if w is not None else None
+    if d is not None and d <= 100:
+        return w, u"đúng id"
+    gan = sorted((x, w_) for x, w_ in ((lech(w_), w_) for w_ in vach_ds) if x is not None and x <= 300)
+    if gan:
+        return gan[0][1], u"KHÁC id (id duyệt %s), cùng loại / dài / cao, tâm lệch %.0f mm" % (r["id"], gan[0][0])
+    return None, u"KHÔNG THẤY vách id %s (%s %.0f × %.0f) ở (%.0f, %.0f)" % (r["id"], r["loai"], r["dai"], r["cao"], r["x"],
+                                                                         r["y"])
+
+
+def ke_hoach_mark(doc, ds):
+    """[(dòng, vách | None, cách, việc)] việc: "dat" / "dung" / "khac" / "thieu" / "khoa" (phần tử người khác đang mượn)."""
+    vach_ds = [w for w in DB.FilteredElementCollector(doc).OfClass(DB.Wall) if _la_vach(w)]
+    ra = []
+    for r in ds:
+        w, cach = tim_vach_mark(doc, r, vach_ds)
+        if w is None:
+            ra.append((r, None, cach, "thieu"))
+            continue
+        p = w.get_Parameter(DB.BuiltInParameter.ALL_MODEL_MARK)
+        cu = ((p.AsString() if p else None) or u"").strip()
+        viec = "dung" if cu == r["mark"] else ("khac" if cu else "dat")
+        if viec == "dat" and doc.IsWorkshared:
+            try:
+                if DB.WorksharingUtils.GetCheckoutStatus(doc, w.Id) == DB.CheckoutStatus.OwnedByOtherUser:
+                    viec = "khoa"
+            except Exception:
+                pass
+        ra.append((r, w, cach, viec))
+    return ra
+
+
+def dat_mark_vk(doc, ds, ghi):
+    """Đặt Mark vách kính theo bảng đã duyệt (chỉ khi Mark trống). Trả về các dòng báo cáo."""
+    kh = ke_hoach_mark(doc, ds)
+    dong = []
+    t = DB.Transaction(doc, u"%s – đặt Mark vách kính" % TIEU_DE)
+    t.Start()
+    try:
+        for r, w, cach, viec in kh:
+            if viec == "dat":
+                try:
+                    w.get_Parameter(DB.BuiltInParameter.ALL_MODEL_MARK).Set(r["mark"])
+                    dong.append(u"Mark %s → vách %d (%s)" % (r["mark"], w.Id.Value, cach))
+                except Exception as ex:
+                    dong.append(u"LỖI đặt Mark %s cho vách %d: %s" % (r["mark"], w.Id.Value, ex))
+            elif viec == "dung":
+                dong.append(u"Mark %s đã có trên vách %d – giữ nguyên" % (r["mark"], w.Id.Value))
+            elif viec == "khac":
+                p = w.get_Parameter(DB.BuiltInParameter.ALL_MODEL_MARK)
+                dong.append(u"Mark khác: vách %d đang có '%s' (duyệt '%s') – KHÔNG đổi, cần xem lại" % (
+                    w.Id.Value, p.AsString(), r["mark"]))
+            elif viec == "khoa":
+                dong.append(u"Mark %s: vách %d đang do người khác mượn – không đặt được" % (r["mark"], w.Id.Value))
+            else:
+                dong.append(u"Mark %s: %s" % (r["mark"], cach))
+        t.Commit()
+    except BaseException:
+        if t.HasStarted() and not t.HasEnded():
+            t.RollBack()
+        raise
+    for ln in dong:
+        ghi(u"   | " + ln)
+    return dong
 
 
 # ---------------------------------------------------------------- đọc mô hình
@@ -224,8 +510,59 @@ def kiem_tra(doc, muc_ds):
     tpl_co = set(_ten(t) for t in arv_hoi_sheet._templates(doc))
     khung = set(u"%s : %s" % (s.FamilyName, _ten(s)) for s in DB.FilteredElementCollector(doc)
                 .OfClass(DB.FamilySymbol).OfCategory(DB.BuiltInCategory.OST_TitleBlocks))
+    ds_cua = None
+    ten_view = None
     for m in muc_ds:
         m["duoc"], m["canh_bao"] = True, False
+        if m["nut"] == "DatMarkVK":           # 2026-11-30: hồ sơ của file link
+            kh = ke_hoach_mark(doc, m["vach"])
+            dem = dict((k, sum(1 for x in kh if x[3] == k)) for k in ("dat", "dung", "khac", "thieu", "khoa"))
+            y = [u"%d vách: đặt mới %d, đã đúng %d" % (len(kh), dem["dat"], dem["dung"])]
+            if dem["khac"] or dem["thieu"] or dem["khoa"]:
+                m["canh_bao"] = True
+                y.append(u"LƯU Ý: Mark khác (giữ nguyên) %d, không thấy %d, người khác đang mượn %d" % (
+                    dem["khac"], dem["thieu"], dem["khoa"]))
+            m["duoc"] = dem["dat"] > 0
+            if not m["duoc"]:
+                y.append(u"không có gì để đặt")
+            m["tinh_trang"] = u"; ".join(y)
+            continue
+        if m["nut"] == "ChiTietCua":          # 2026-11-30
+            if mat_bang_nguon(doc, m["view"]) is None:
+                m["duoc"], m["canh_bao"] = False, True
+                m["tinh_trang"] = u"KHÔNG CHẠY: file không có mặt bằng tầng tên '%s'" % m["view"]
+                continue
+            if ds_cua is None:
+                ds_cua = DsCua(doc)
+                ten_view = set(v.Name for v in DB.FilteredElementCollector(doc).OfClass(DB.View) if not v.IsTemplate)
+            thieu, khac, n_co = [], 0, 0
+            for r in m["doi_tuong"]:
+                ig, cach = ds_cua.tim(r)
+                if ig is None:
+                    thieu.append(r["mark"])
+                elif cach != u"đúng đối tượng đã duyệt":
+                    khac += 1
+                if _ten_view_ct(r) in ten_view:
+                    n_co += 1
+            n = len(m["doi_tuong"])
+            y = [u"tìm thấy %d / %d đối tượng%s" % (n - len(thieu), n, u" (%d theo Mark, khác id lúc duyệt)" % khac if khac
+                                                      else u"")]
+            if n_co:
+                y.append(u"đã có chi tiết %d (không làm lại)" % n_co)
+            if thieu:
+                m["canh_bao"] = True
+                lk = m.get("mark_link") or {}
+                trong_lk = [x for x in thieu if x in (lk.get("mark") or [])]
+                y.append(u"THIẾU: %s" % u", ".join(thieu))
+                if trong_lk:
+                    y.append(u"%d Mark vách kính chỉ có trong bản chép link đã duyệt – mở file %s bấm nút này để đặt Mark, "
+                             u"Synchronize, Reload link rồi bấm lại" % (len(trong_lk), lk.get("file") or u"link"))
+            if n_co == n:
+                y.append(u"đã làm hết")
+            m["duoc"] = n > len(thieu)
+            y.append(u"cửa Fire Rating / thang máy / louver: nút tự bỏ qua như lúc duyệt")
+            m["tinh_trang"] = u"; ".join(y)
+            continue
         mb = mat_bang_nguon(doc, m["view"])
         if mb is None:
             m["duoc"], m["canh_bao"] = False, True
@@ -277,7 +614,7 @@ def hoi_ke_hoach(ch, ten_f, muc_ds, khop_ten, ghi_chu_tag=u""):
     f.MaximizeBox = False
     f.MinimizeBox = False
     f.Font = Font("Segoe UI", 9.0)
-    rong = 1040
+    rong = 1180          # 2026-11-30: rộng hơn cho dòng chi tiết cửa (cũ 1040)
     y = 12
     lb = Label()
     lb.Text = ch.get("ten", ch["_ma"])
@@ -304,11 +641,12 @@ def hoi_ke_hoach(ch, ten_f, muc_ds, khop_ten, ghi_chu_tag=u""):
     lv.Location = Point(14, y)
     cao = min(max(len(muc_ds), 6), 22) * 20 + 36
     lv.Size = Size(rong - 28, cao)
-    for nhan, w in ((u"Mặt bằng", 104), (u"Việc", 150), (u"Bản vẽ duyệt", 92), (u"Tỉ lệ", 50), (u"Tình trạng trong file đang mở", rong - 28 - 104 - 150 - 92 - 50 - 6)):
+    for nhan, w in ((u"Mặt bằng", 136), (u"Việc", 236), (u"Bản vẽ duyệt", 92), (u"Tỉ lệ", 50), (u"Tình trạng trong file đang mở", rong - 28 - 136 - 236 - 92 - 50 - 6)):
         lv.Columns.Add(nhan, w)
     for m in muc_ds:
-        it = ListViewItem(m["view"])
-        it.SubItems.Add(NUT[m["nut"]]["nhan"])
+        # 2026-11-30: chi tiết cửa / Mark vách kính không theo 1 mặt bằng
+        it = ListViewItem(m["view"] if m["nut"] in NUT else u"(nhiều tầng)" if m["nut"] == "ChiTietCua" else u"(file này)")
+        it.SubItems.Add(nhan_nut(m["nut"]) + (u" – %s" % m["nhan"] if m.get("nhan") else u""))
         it.SubItems.Add(m["so"])
         it.SubItems.Add(u"1:%d" % m["tl"] if m["tl"] else u"")
         it.SubItems.Add(m["tinh_trang"])
@@ -327,20 +665,28 @@ def hoi_ke_hoach(ch, ten_f, muc_ds, khop_ten, ghi_chu_tag=u""):
     f.Controls.Add(lv)
     y += cao + 8
     n_duoc = sum(1 for m in muc_ds if m["duoc"])
+    co_ct = any(m["nut"] == "ChiTietCua" and m["duoc"] for m in muc_ds)
     lb3 = Label()
-    lb3.Text = (u"Bấm Chạy: lần lượt chạy các mục đang tích bằng đúng các nút HS TKBVTC, trả lời sẵn theo phương án đã duyệt "
-                u"(không hỏi lại từng nút). Không sửa view template; mục đã làm rồi thì không vẽ trùng.\n"
-                u"Định vị cửa: vách kính tag bằng Mark; cửa đi / cửa sổ nằm trong vách kính không tag, không vào bảng thống kê. "
-                u"Không tự xoá gì: mặt bằng đã tag từ trước thì HỎI rồi mới xoá tag cửa cũ trên cửa trong vách kính / vẽ lại "
-                u"bảng thống kê cũ.\n"
-                u"Revit sẽ bận vài phút. Hoàn tác: Ctrl+Z 1 lần cho cả lần bấm (báo cáo cuối ghi rõ). Nên Synchronize / lưu "
-                u"file trước khi chạy.")
+    if all(m["nut"] == "DatMarkVK" for m in muc_ds):
+        lb3.Text = (u"Bấm Chạy: đặt Mark cho các vách kính trong file đang mở đúng như bản chép đã duyệt. Chỉ đặt khi vách chưa "
+                    u"có Mark; vách đang có Mark khác thì giữ nguyên và báo. Không sửa gì khác.\n"
+                    u"Xong thì lưu / Synchronize file này, sang file chính Reload link rồi bấm lại nút này ở file chính.\n"
+                    u"Hoàn tác: Ctrl+Z 1 lần.")
+    else:
+        lb3.Text = (u"Bấm Chạy: lần lượt chạy các mục đang tích bằng đúng các nút HS TKBVTC, trả lời sẵn theo phương án đã "
+                    u"duyệt (không hỏi lại từng nút). Không sửa view template; mục đã làm rồi thì không vẽ trùng.\n"
+                    u"Định vị cửa: vách kính tag bằng Mark; cửa đi / cửa sổ nằm trong vách kính không tag, không vào bảng thống "
+                    u"kê. Không tự xoá gì: mặt bằng đã tag từ trước thì HỎI rồi mới xoá tag cửa cũ trên cửa trong vách kính / vẽ "
+                    u"lại bảng thống kê cũ.\n"
+                    + (u"Chi tiết cửa chạy lâu (mỗi cửa vài phút đến hơn 10 phút, cả bộ có thể nhiều giờ). " if co_ct else
+                       u"Revit sẽ bận vài phút. ")
+                    + u"Nên Synchronize / lưu file trước khi chạy.")
     lb3.Location = Point(14, y)
     lb3.Size = Size(rong - 28, 84)
     f.Controls.Add(lb3)
     y += 88
     # Kiểu tag cửa (chỉ khi có mục Định vị + tag cửa)
-    from System.Windows.Forms import ComboBox, ComboBoxStyle
+    from System.Windows.Forms import ComboBox, ComboBoxStyle, CheckBox
     cb_tag = ComboBox()
     co_tag = any(m["nut"] == "TagCua" for m in muc_ds)
     if co_tag:
@@ -364,8 +710,19 @@ def hoi_ke_hoach(ch, ten_f, muc_ds, khop_ten, ghi_chu_tag=u""):
             lb5.Text = ghi_chu_tag
             lb5.ForeColor = Color.FromArgb(170, 60, 0)
             lb5.Location = Point(14, y + 32)
-            lb5.Size = Size(rong - 260, 20)
+            lb5.Size = Size(rong - 28, 20)
             f.Controls.Add(lb5)
+            y += 24
+        y += 34
+    # 2026-11-30: lưu file sau mỗi mục (mặc định bật khi có chi tiết cửa – chạy nhiều giờ)
+    ck_luu = CheckBox()
+    ck_luu.Text = (u"Lưu file (Save) sau mỗi mục xong – Revit dừng giữa chừng thì mở lại file, bấm lại nút này: mục đã xong "
+                   u"không làm lại. Không Synchronize.")
+    ck_luu.Checked = co_ct
+    ck_luu.Location = Point(14, y + 5)
+    ck_luu.Size = Size(rong - 260, 22)
+    if not all(m["nut"] == "DatMarkVK" for m in muc_ds):
+        f.Controls.Add(ck_luu)
     ok = Button()
     ok.Text = u"Chạy"
     ok.Size = Size(100, 30)
@@ -397,9 +754,10 @@ def hoi_ke_hoach(ch, ten_f, muc_ds, khop_ten, ghi_chu_tag=u""):
         bm.Save(anh_thu)
         f.Hide()
     elif f.ShowDialog() != DialogResult.OK:
-        return None, None
+        return None, None, None
     kieu = kieu_ds[cb_tag.SelectedIndex][0] if co_tag and cb_tag.SelectedIndex >= 0 else "goc"
-    return [m for i, m in enumerate(muc_ds) if m["duoc"] and lv.Items[i].Checked], kieu
+    luu = bool(ck_luu.Checked) and not all(m["nut"] == "DatMarkVK" for m in muc_ds)
+    return [m for i, m in enumerate(muc_ds) if m["duoc"] and lv.Items[i].Checked], kieu, luu
 
 
 # ---------------------------------------------------------------- trả lời sẵn hộp thoại của từng nút
@@ -441,9 +799,35 @@ def _tra_loi(nut):
         ra[tt["in_tpl"]] = tpl
         ra[tt["in_tl"]] = float(tl)
         ra[tt["in_log"]] = os.path.join(thu_muc_log(), tt["log"])
+        ra.update(m.get("them_in") or {})          # 2026-11-30: ô nhập thêm của mục (vd. 21 = Không dùng CAD link)
         _DANG["tra_loi"] = ra
         return ra
     return ham
+
+
+def _tra_loi_ctc(doc, view, uidoc=None):
+    """Thay arv_hoi_sheet.hoi_chi_tiet_cua (2026-11-30, như agent hs-tkbvtc lúc duyệt): khung tên / tên / số hiệu / giai đoạn
+    / hạng mục của bản vẽ chi tiết cửa + bản vẽ vách kính riêng; IN[0] = id ghép các đối tượng đã tìm lại."""
+    m = _DANG.get("muc")
+    if m is None or m["nut"] != "ChiTietCua":
+        return None
+    ra = {1: m["kt"], 2: (m["ten"] or u"CHI TIẾT CỬA").upper(), 3: m["so"], 16: m["gd"], 17: m["hm"],
+          18: m["kt"], 19: (m["ten_vk"] or u"CHI TIẾT VÁCH KÍNH").upper(), 20: m["so_vk"], 21: m["gd"], 22: m["hm"]}
+    ra.update(m.get("them_in") or {})
+    ra[0] = m.get("ids") or u""
+    _DANG["tra_loi"] = ra
+    return ra
+
+
+def luu_file(doc, ghi):
+    """doc.Save() (file local của central: lưu local, KHÔNG Synchronize). Lỗi thì báo, chạy tiếp."""
+    try:
+        doc.Save()
+        ghi(u"   Đã lưu file %s" % datetime.datetime.now().strftime("%H:%M:%S"))
+        return True
+    except Exception as ex:
+        ghi(u"   Không lưu được file: %s" % ex)
+        return False
 
 
 # ---------------------------------------------------------------- kết quả nhận diện CAD của lần duyệt
@@ -558,22 +942,96 @@ def _doi_view(uidoc, doc, v, nhom, ten_nhom):
         raise Exception(u"Không mở được mặt bằng '%s' – mục này không chạy." % v.Name)
 
 
+def _don_clr():
+    """2026-11-30 (thử nền G19 Side, mục Ngăn cháy lan tầng 4): giữa các mục Revit có lúc nạp thêm assembly tham chiếu
+    DesktopConnectorInterop 26 (máy không có) → lần clr.AddReference ĐẦU TIÊN sau đó lỗi FileNotFoundException lúc pythonnet
+    quét kiểu của assembly mới, các lần sau thì qua (mục kế tiếp chạy bình thường). Gọi trước, bỏ lỗi, để script nút không vấp."""
+    for _ in range(2):
+        try:
+            clr.AddReference("RevitAPI")
+            return
+        except Exception:
+            pass
+
+
+# 2026-11-30 (thử nền G19 Side): lõi Chi tiết cửa của Archivina tìm bản vẽ có lưới ô / khung tên bằng
+# FilteredElementCollector(doc, <sheet>.Id) trên MỌI bản vẽ của model – Revit phải dựng lại hình từng bản vẽ (kể cả mọi view
+# đặt trên đó, view có link nặng 40 – 70 giây / bản vẽ): journal phiên 126 dựng lại 56 bản vẽ, 36 phút trước khi làm cửa đầu
+# tiên, lặp lại ở mỗi nhóm chi tiết cửa, RAM Revit lên 12 GB rồi treo. Lúc nạp lõi cho nút này (KHÔNG sửa file của
+# Archivina) đổi các chỗ đó sang lọc cả model theo OwnerViewId (group lưới ô + khung tên là phần tử riêng của bản vẽ → cùng
+# kết quả, không phải dựng hình). Giữ nguyên số dòng. Lõi đổi, không thấy mẫu nào thì chạy lõi gốc và ghi log.
+_RE_NHOM_SHEET = re.compile(r"FilteredElementCollector\(doc, (\w+)\.Id\)\.OfClass\(Group\)")
+_RE_KHUNG_SHEET = re.compile(r"FilteredElementCollector\(doc, (\w+)\.Id\)\.OfCategory\(BuiltInCategory\.OST_TitleBlocks\)"
+                             r"(\s*\\?\s*)\.WhereElementIsNotElementType\(\)")
+
+
+def va_loi_ctc(src):
+    """Mã nguồn lõi Chi tiết cửa → (mã đã vá, số chỗ vá)."""
+    src, n1 = _RE_NHOM_SHEET.subn(
+        lambda m: u"[_g_ for _g_ in FilteredElementCollector(doc).OfClass(Group) if _g_.OwnerViewId.Value == %s.Id.Value]"
+        % m.group(1), src)
+    src, n2 = _RE_KHUNG_SHEET.subn(
+        lambda m: u"[_t_ for _t_ in FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks)%s"
+        u".WhereElementIsNotElementType() if _t_.OwnerViewId.Value == %s.Id.Value]" % (m.group(2), m.group(1)), src)
+    return src, n1 + n2
+
+
+def _va_nap_loi(panel_dir, nut, ghi):
+    """Nút Chi tiết cửa: thay tạm arv_dynamo_host.load_core (Archivina) bằng bản nạp có vá. Trả về hàm trả lại như cũ."""
+    if nut != "ChiTietCua":
+        return lambda: None
+    lib = os.path.normpath(os.path.join(panel_dir, "..", "..", "lib"))
+    if lib not in sys.path:
+        sys.path.insert(0, lib)
+    try:
+        import arv_dynamo_host as h_
+    except Exception as ex:
+        ghi(u"   (Không nạp được arv_dynamo_host để vá lõi Chi tiết cửa: %s – chạy lõi gốc)" % ex)
+        return lambda: None
+    goc = h_.load_core
+
+    def nap(core_path):
+        src = goc(core_path)
+        moi, n = va_loi_ctc(src)
+        ghi(u"   Nạp lõi Chi tiết cửa có vá: %d chỗ tìm bản vẽ theo OwnerViewId (không dựng lại hình mọi bản vẽ)%s." % (
+            n, u"" if n else u" – KHÔNG thấy mẫu cần vá (lõi đã đổi), chạy lõi gốc"))
+        return moi if n else src
+    h_.load_core = nap
+
+    def tra_lai():
+        h_.load_core = goc
+    return tra_lai
+
+
 def _chay_nut(uiapp, panel_dir, nut, ghi):
     sp = os.path.join(panel_dir, nut + ".pushbutton", "script.py")
     bat = _Bat(ghi)
     if not os.path.isfile(sp):
         bat.write(u"LỖI: không thấy nút %s (%s)" % (nut, sp))
         return bat.dong
+    with io.open(sp, encoding="utf-8") as f_:
+        ma = f_.read()
     cu = sys.stdout
     sys.stdout = bat
+    tra_lai_loi = _va_nap_loi(panel_dir, nut, ghi)
     try:
-        with io.open(sp, encoding="utf-8") as f_:
-            ma = f_.read()
-        exec(compile(ma, sp, "exec"), {"__revit__": _UiAppGia(uiapp), "__file__": sp, "__name__": "__main__"})
-    except BaseException:
-        bat.write(u"LỖI: " + traceback.format_exc())
+        for lan in (1, 2):
+            _don_clr()
+            n_truoc = len(bat.dong)
+            try:
+                exec(compile(ma, sp, "exec"), {"__revit__": _UiAppGia(uiapp), "__file__": sp, "__name__": "__main__"})
+                break
+            except BaseException:
+                tb = traceback.format_exc()
+                # hỏng ngay ở bước nạp thư viện (chưa in gì, chưa sửa mô hình) vì DesktopConnectorInterop → chạy lại 1 lần
+                if lan == 1 and len(bat.dong) == n_truoc and u"DesktopConnectorInterop" in tb and u"AddReference" in tb:
+                    bat.write(u"(Nạp thư viện lỗi DesktopConnectorInterop lúc bắt đầu nút %s – chưa sửa gì, chạy lại 1 lần)" % nut)
+                    continue
+                bat.write(u"LỖI: " + tb)
+                break
     finally:
         sys.stdout = cu
+        tra_lai_loi()
     return bat.dong
 
 
@@ -642,10 +1100,12 @@ def chay(uiapp, panel_dir):
                            u"kiểu AV-Tag-DOOR đổi tag cũ sang family mới.")
     except Exception:
         pass
-    chon, kieu_tag = hoi_ke_hoach(ch, ten_file(doc), muc_ds, khop_ten, ghi_chu_tag)
+    chon, kieu_tag, luu_moi = hoi_ke_hoach(ch, ten_file(doc), muc_ds, khop_ten, ghi_chu_tag)
     if os.environ.get("ARV_HOI_ANH"):          # chỉ khi thử nền
         if os.environ.get("ARV_HO_SO_DUYET_TAG"):
             kieu_tag = os.environ["ARV_HO_SO_DUYET_TAG"]
+        if os.environ.get("ARV_HO_SO_DUYET_LUU") in ("0", "1"):
+            luu_moi = os.environ["ARV_HO_SO_DUYET_LUU"] == "1"
         if os.environ.get("ARV_HO_SO_DUYET_CHI") and chon:
             chi = set(os.environ["ARV_HO_SO_DUYET_CHI"].split(";"))
             chon = [m for m in chon if u"%s|%s" % (m["view"], m["nut"]) in chi]
@@ -664,39 +1124,84 @@ def chay(uiapp, panel_dir):
         flog.flush()
 
     ghi(u"%s – %s" % (TIEU_DE, ch.get("ten", ch["_ma"])))
-    ghi(u"File: %s | bắt đầu %s | %d mục" % (doc.PathName or doc.Title, t0.strftime("%Y-%m-%d %H:%M:%S"), len(chon)))
+    ghi(u"File: %s | bắt đầu %s | %d mục | lưu file sau mỗi mục: %s" % (
+        doc.PathName or doc.Title, t0.strftime("%Y-%m-%d %H:%M:%S"), len(chon), u"có" if luu_moi else u"không"))
     n_dem = chep_dem_cad(ch, ghi)
     if n_dem:
         ghi(u"Chép %d kết quả nhận diện CAD của lần duyệt vào thư mục đệm (DWG / script đã đổi thì lõi tự nhận diện lại)." % n_dem)
     tra_loi_tag = _thay_loi_tag(kieu_tag, ghi)
     av_goc = doc.ActiveView
     goc = dict((NUT[n]["ham"], getattr(arv_hoi_sheet, NUT[n]["ham"])) for n in NUT)
+    goc["hoi_chi_tiet_cua"] = arv_hoi_sheet.hoi_chi_tiet_cua
     for n in NUT:
         setattr(arv_hoi_sheet, NUT[n]["ham"], _tra_loi(n))
+    arv_hoi_sheet.hoi_chi_tiet_cua = _tra_loi_ctc
     nhom = _Nhom(doc, ghi)
     ket_qua = []
+    ds_cua = None
     try:
-        nhom.mo(TIEU_DE)
+        if not luu_moi:
+            nhom.mo(TIEU_DE)
         for m in chon:
             kq = {"muc": m, "dong": [], "sheet": None, "loi": False}
             ket_qua.append(kq)
-            ghi(u"=== %s – %s (%s) %s" % (m["view"], NUT[m["nut"]]["nhan"], m["so"],
-                                         datetime.datetime.now().strftime("%H:%M:%S")))
+            ghi(u"=== %s – %s (%s) %s" % (m["view"] or m.get("nhan") or u"-", nhan_nut(m["nut"]) + (
+                u" – %s" % m["nhan"] if m.get("nhan") and m["nut"] in NUT_THEM else u""), m["so"],
+                datetime.datetime.now().strftime("%H:%M:%S")))
+            if luu_moi:                  # mỗi mục 1 nhóm Undo, xong thì lưu
+                nhom.mo(u"%s – %s %s" % (TIEU_DE, nhan_nut(m["nut"]), m["view"] or m.get("nhan") or u""))
             try:
-                mb = mat_bang_nguon(doc, m["view"])
-                _doi_view(uidoc, doc, mb, nhom, TIEU_DE)
-                _DANG.clear()
-                _DANG["muc"] = m
-                kq["dong"] = _chay_nut(uiapp, panel_dir, m["nut"], ghi)
-                if _DANG.get("tra_loi") is not None:
-                    ghi(u"   trả lời hộp thoại: %s" % _DANG["tra_loi"])
-                dich = view_dich(doc, mb, m["nut"])
-                kq["sheet"] = so_sheet_cua(dich[0]) if dich else None
-                kq["view"] = dich[0].Name if dich else None
+                if m["nut"] == "DatMarkVK":
+                    kq["dong"] = dat_mark_vk(doc, m["vach"], ghi)
+                else:
+                    mb = mat_bang_nguon(doc, m["view"])
+                    if mb is None:
+                        raise Exception(u"File không có mặt bằng tầng tên '%s'" % m["view"])
+                    _doi_view(uidoc, doc, mb, nhom, TIEU_DE)
+                    _DANG.clear()
+                    _DANG["muc"] = m
+                    dong_tim = []
+                    if m["nut"] == "ChiTietCua":
+                        if ds_cua is None:
+                            ds_cua = DsCua(doc)
+                        ids, thieu = [], []
+                        for r in m["doi_tuong"]:
+                            ig, cach = ds_cua.tim(r)
+                            dong_tim.append(u"Đối tượng: %s (%s, %s) → %s" % (r["mark"], r.get("nhom"), r.get("tang"),
+                                                                           u"id %s, %s" % (ig, cach) if ig else cach))
+                            if ig:
+                                ids.append(u"%d" % ig)
+                            else:
+                                thieu.append(r["mark"])
+                        for ln in dong_tim:
+                            ghi(u"   | " + ln)
+                        if thieu:
+                            dong_tim.append(u"KHÔNG THẤY %d đối tượng: %s" % (len(thieu), u", ".join(thieu)))
+                        if not ids:
+                            raise Exception(u"Không tìm thấy đối tượng nào của nhóm – không chạy nút Chi tiết cửa.")
+                        m["ids"] = u";".join(ids)
+                        try:                 # lõi lấy IN[0]; bỏ vùng chọn đang có cho chắc
+                            from System.Collections.Generic import List as _Ds
+                            uidoc.Selection.SetElementIds(_Ds[DB.ElementId]())
+                        except Exception:
+                            pass
+                    kq["dong"] = dong_tim + _chay_nut(uiapp, panel_dir, m["nut"], ghi)
+                    if _DANG.get("tra_loi") is not None:
+                        ghi(u"   trả lời hộp thoại: %s" % _DANG["tra_loi"])
+                    if m["nut"] == "ChiTietCua":
+                        kq["sheet"] = u", ".join(sheet_chi_tiet(doc, m)) or None
+                    else:
+                        dich = view_dich(doc, mb, m["nut"])
+                        kq["sheet"] = so_sheet_cua(dich[0]) if dich else None
+                        kq["view"] = dich[0].Name if dich else None
             except BaseException:
                 kq["dong"].append(u"LỖI: " + traceback.format_exc())
                 ghi(u"   LỖI: " + traceback.format_exc())
             kq["loi"] = any(ln.strip().startswith((u"LỖI", u"Traceback")) for ln in kq["dong"])
+            if luu_moi:
+                nhom.dong()
+                kq["luu"] = luu_file(doc, ghi)
+                kq["dong"].append(u"Đã lưu file" if kq["luu"] else u"Không lưu được file (xem log)")
     finally:
         _DANG.clear()
         for k, v in goc.items():
@@ -715,16 +1220,22 @@ def chay(uiapp, panel_dir):
     n_sheet = sum(1 for k in ket_qua if k["sheet"])
     dong = [u"%s – %s" % (TIEU_DE, ch.get("ten", ch["_ma"])),
             u"File: %s" % (doc.PathName or doc.Title),
-            u"Xong %d mục trong %d phút %02d giây: %d mục đã nằm trên bản vẽ, %d mục có LỖI." % (
-                len(ket_qua), int(giay) // 60, int(giay) % 60, n_sheet, n_loi),
-            u"Hoàn tác: Ctrl+Z %s. Chưa lưu file – xem xong rồi tự lưu / Synchronize." % (
-                u"%d lần (mỗi lần 1 nhóm '%s')" % (nhom.so_nhom, TIEU_DE) if nhom.so_nhom else u"từng bước của từng nút"),
+            u"Xong %d mục trong %d giờ %02d phút: %d mục đã nằm trên bản vẽ, %d mục có LỖI." % (
+                len(ket_qua), int(giay) // 3600, (int(giay) % 3600) // 60, n_sheet, n_loi),
+            (u"Đã lưu file sau mỗi mục (%d / %d lần lưu được). Hoàn tác: mỗi mục 1 nhóm Undo '%s – …'. Chưa Synchronize." % (
+                sum(1 for k in ket_qua if k.get("luu")), len(ket_qua), TIEU_DE) if luu_moi else
+             u"Hoàn tác: Ctrl+Z %s. Chưa lưu file – xem xong rồi tự lưu / Synchronize." % (
+                 u"%d lần (mỗi lần 1 nhóm '%s')" % (nhom.so_nhom, TIEU_DE) if nhom.so_nhom else u"từng bước của từng nút")),
             u"Log đầy đủ: %s" % duong_log, u"-" * 100]
     for k in ket_qua:
         m = k["muc"]
-        dong.append(u"%-12s | %-24s | %s%s" % (m["view"], NUT[m["nut"]]["nhan"],
-                                              u"bản vẽ %s" % k["sheet"] if k["sheet"] else u"CHƯA nằm trên bản vẽ",
-                                              u"  (view '%s')" % k["view"] if k.get("view") else u""))
+        if m["nut"] == "DatMarkVK":
+            sau = u"đặt Mark %d vách" % sum(1 for ln in k["dong"] if ln.startswith(u"Mark ") and u" → vách " in ln)
+        else:
+            sau = u"bản vẽ %s" % k["sheet"] if k["sheet"] else u"CHƯA nằm trên bản vẽ"
+        dong.append(u"%-12s | %-24s | %s%s" % (m["view"] or u"-", nhan_nut(m["nut"]) + (
+            u" – %s" % m["nhan"] if m.get("nhan") and m["nut"] in NUT_THEM else u""), sau,
+            u"  (view '%s')" % k["view"] if k.get("view") else u""))
         for ln in k["dong"]:
             s = ln.strip()
             if s.startswith(DONG_CHINH):

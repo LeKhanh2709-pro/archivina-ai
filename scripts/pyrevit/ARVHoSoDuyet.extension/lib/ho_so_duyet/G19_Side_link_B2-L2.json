@@ -1,0 +1,139 @@
+{
+ "ten": "G19 – file link G19_A_B2-L2: đặt Mark vách kính tầng 1 như bản đã duyệt (phiên 109, file bàn giao 63)",
+ "ghi_chu": "Sinh 2026-11-30. Lượt 3 / 4 chạy trên bản chép link G19_A_B2-L2 (ổ A: 20/11 18:54) đã đặt Mark cho 13 vách kính tầng 1 chưa có Mark (người dùng 16/11: \"tên của VK nếu chưa có thì theo thứ tự các tầng, ví dụ tầng 1 là VKT1-01\"; vách giống hệt dùng chung 1 Mark). Nút tìm vách theo id, kiểm loại + dài + cao + vị trí; Mark trống thì đặt, Mark khác thì giữ nguyên và báo.",
+ "nhan_file": [
+  "G19_A_B2-L2"
+ ],
+ "dat_mark_vk": [
+  {
+   "id": 3258854,
+   "mark": "VKT1-04",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 2890,
+   "cao": 4500,
+   "x": 36042.5,
+   "y": 23126.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3259280,
+   "mark": "VKT1-04",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 2890,
+   "cao": 4500,
+   "x": 26557.5,
+   "y": 23126.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3273257,
+   "mark": "T1-VK.04.2",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 1500,
+   "cao": 4500,
+   "x": 23425.0,
+   "y": 23100.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3275733,
+   "mark": "VKT1-10",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 2130,
+   "cao": 4500,
+   "x": 35617.5,
+   "y": 74.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3275996,
+   "mark": "VKT1-06",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 6300,
+   "cao": 4500,
+   "x": 5850.0,
+   "y": 74.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3276411,
+   "mark": "VKT1-07",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 1300,
+   "cao": 4500,
+   "x": 10100.0,
+   "y": 74.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3276548,
+   "mark": "VKT1-08",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 7000,
+   "cao": 4500,
+   "x": 14700.0,
+   "y": 74.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3276696,
+   "mark": "VKT1-05",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 7400,
+   "cao": 4500,
+   "x": 74.0,
+   "y": 4050.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3279129,
+   "mark": "VKT1-09",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 5300,
+   "cao": 4500,
+   "x": 31300.0,
+   "y": 74.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3283757,
+   "mark": "VKT1-01",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 7000,
+   "cao": 4500,
+   "x": 14700.0,
+   "y": 31476.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3284298,
+   "mark": "VKT1-02",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 5500,
+   "cao": 4500,
+   "x": 18576.0,
+   "y": 26800.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3284785,
+   "mark": "VKT1-01",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 7000,
+   "cao": 4500,
+   "x": 47900.0,
+   "y": 31476.0,
+   "tang_ten": "Tầng 1"
+  },
+  {
+   "id": 3284827,
+   "mark": "VKT1-03",
+   "loai": "Curtain Wall : WA_Glass_VachKinhDoNoi 2",
+   "dai": 5500,
+   "cao": 4500,
+   "x": 44024.0,
+   "y": 26800.0,
+   "tang_ten": "Tầng 1"
+  }
+ ]
+}

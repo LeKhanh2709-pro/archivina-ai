@@ -3,7 +3,8 @@
 # Nút viết tay của ARVHoSoDuyet.extension (extension RIÊNG, gỡ được: bỏ thư mục extension rồi Reload pyRevit).
 # Chạy các nút HS TKBVTC của ARVTools.extension (tab Archivina) nhưng KHÔNG sửa gì trong ARVTools.extension.
 """Trình bày lại hồ sơ đã duyệt vào file đang mở: chạy lần lượt Chống thấm, Ngăn cháy lan, Định vị lan can louver,
-Định vị + tag cửa trên từng mặt bằng theo phương án đã duyệt (lib/ho_so_duyet/<mã>.json), không hỏi lại từng nút."""
+Định vị + tag cửa trên từng mặt bằng, rồi Chi tiết cửa (2026-11-30) theo phương án đã duyệt (lib/ho_so_duyet/<mã>.json),
+không hỏi lại từng nút. Hồ sơ của file link (dat_mark_vk): đặt Mark vách kính như bản chép đã duyệt."""
 __title__ = "Hồ sơ\nđã duyệt"
 import os
 import sys
