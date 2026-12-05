@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoài Anh &amp; Văn Thịnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,400&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE  occasion, formal and quiet: the "Save the date" card the couple approved, as a phone page
+   IDEA   the printed 3-panel card: white and pale-blue panels, navy ink, H&T monogram, arched photo with olive sprigs
+   PICTURE the couple's photo in an outlined arch, olive branches with small blue flowers climbing both sides
+   COLOUR one fixed light palette (a card is one object): white + pale blue #e6edf6 panels, navy #1f3a5f, sage leaves, cornflower
+   TYPE   Cormorant Garamond for monogram and names, Roboto Condensed for everything else
+   LAYOUT one card column (max 520px) on a pale-blue field; panels alternate white / pale blue, same on a phone */
+:root{color-scheme:light;--navy:#1f3a5f;--ink:#26324a;--soft:#5d6b82;--blue:#e6edf6;--field:#dbe4f0;--line:#cbd6e5;--leaf:#8fa685;--leaf2:#6f8a66;--flower:#6f8fcf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--field);color:var(--ink);font:17px/1.5 "Roboto Condensed",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+p{margin:0}
+.card{max-width:520px;margin:clamp(0px,4vw,40px) auto;background:#fff;box-shadow:0 20px 44px -26px rgb(31 58 95 / .45);overflow:hidden}
+.sec{padding:40px max(20px,6%);text-align:center;display:flex;flex-direction:column;align-items:center}
+.alt{background:var(--blue)}
+.mono{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:var(--navy);line-height:1;letter-spacing:-.02em;font-size:60px}
+.mono i{font-style:normal;font-size:.72em;margin:0 -.04em;position:relative;top:.12em}
+.std{letter-spacing:.32em;margin-right:-.32em;color:var(--navy);font-size:clamp(17px,5vw,21px);margin-top:10px}
+.names{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:var(--navy);text-transform:uppercase;line-height:1.05;white-space:nowrap;font-size:clamp(22px,6.6vw,36px)}
+.fam{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);column-gap:clamp(10px,3.4vw,24px);font-size:clamp(14.5px,4vw,18px);line-height:1.35;width:100%;max-width:420px}
+.fam .bar{background:var(--navy);opacity:.5}
+.fam b{display:block;color:var(--navy);font-weight:700;letter-spacing:.02em}
+.date{color:var(--navy);font-weight:500;font-size:clamp(21px,6vw,27px);margin-top:20px}
+.lunar{font-size:16px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:var(--navy);font-size:34px;line-height:1.05;margin:0 0 6px}
+.lead{color:var(--soft);font-size:16px;max-width:30em}
+/* vòm ảnh */
+.arch{position:relative;width:min(250px,64%);aspect-ratio:250/318;margin:40px 0 0}
+.arch .line{position:absolute;inset:-12px;border:1.6px solid var(--navy);border-radius:999px 999px 6px 6px;opacity:.85}
+.arch .ph{position:absolute;inset:0;border-radius:999px 999px 4px 4px;overflow:hidden;background:#dfe5d8}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.arch .br{position:absolute;bottom:-28px;width:60%;aspect-ratio:150/190}
+.arch .br.l{left:-38%}
+.arch .br.r{right:-38%;transform:scaleX(-1);transform-origin:center}
+.cover .names{margin-top:44px}
+.cover .fam{margin-top:18px}
+/* dòng thời gian */
+.tl{text-align:left;position:relative;width:100%;max-width:400px;margin-top:24px}
+.tl::before{content:"";position:absolute;left:18.2px;top:30px;bottom:30px;width:1.6px;background:var(--navy);opacity:.5}
+.it{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:14px;position:relative;padding-bottom:26px}
+.it:last-child{padding-bottom:0}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--navy);display:grid;place-items:center;position:relative;z-index:1}
+.ic svg{width:21px;height:21px}
+.it h3{font-weight:500;color:var(--navy);font-size:21px;line-height:1.2;margin:4px 0 0}
+.it h3 span{white-space:nowrap}
+.it p{font-size:16px;line-height:1.4;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:0 18px;border-radius:999px;border:1.4px solid var(--navy);color:var(--navy);background:#fff;text-decoration:none;font-size:15.5px;font-weight:500}
+.btn:hover{background:var(--navy);color:#fff}
+.btn:focus-visible,.open:focus-visible,.music button:focus-visible{outline:2px solid var(--flower);outline-offset:3px}
+.btn svg{width:18px;height:18px}
+/* lịch */
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;max-width:340px;margin-top:10px;font-variant-numeric:tabular-nums}
+.grid div{height:38px;display:grid;place-items:center;position:relative;font-size:16.5px}
+.grid .h{height:30px;color:var(--soft);font-size:14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.grid .cn{color:#7a8aa3}
+.grid .on{color:#fff;font-weight:700}
+.grid .on svg{position:absolute;width:38px;height:38px;left:50%;top:50%;transform:translate(-50%,-47%)}
+.grid .on span{position:relative}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:340px;margin-top:26px}
+.cd div{background:var(--blue);border-radius:12px;padding:12px 4px}
+.cd b{display:block;font-size:30px;line-height:1.1;color:var(--navy);font-weight:700;font-variant-numeric:tabular-nums}
+.cd span{font-size:14px;color:var(--soft)}
+.cdnote{margin-top:12px;font-size:15px;color:var(--soft)}
+/* cảm ơn */
+.photo{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%}
+.thanks p{font-style:italic;font-size:18px;line-height:1.45;max-width:24em}
+.gar{width:200px;height:52px;margin-top:10px}
+.foot{padding:24px 16px 32px;text-align:center;font-size:14px;color:var(--soft)}
+.foot .names{font-size:24px;margin-bottom:4px}
+.credit{display:block;margin-top:8px;font-size:13px}
+/* nút nhạc */
+.music{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:10;display:flex;align-items:center;gap:10px}
+.music button{width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -10px rgb(31 58 95 / .6)}
+.music button svg{width:26px;height:26px}
+.music .hint{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px -12px rgb(31 58 95 / .5)}
+.music.on .hint{display:none}
+.music.on button{background:var(--navy);color:#fff;border-color:var(--navy)}
+.music.on button svg{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* bìa chạm để mở thiệp: lần chạm này cho phép trình duyệt phát nhạc */
+body.locked{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 16px;background:var(--field);cursor:pointer;transition:opacity .7s ease,visibility .7s}
+.gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate .env{width:min(420px,100%);background:#fff;padding:36px 20px 34px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:0 24px 50px -28px rgb(31 58 95 / .5)}
+.gate .names{margin-top:26px;font-size:clamp(23px,7vw,32px)}
+.gate .date{margin-top:12px}
+.open{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:22px;padding:0 28px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:500 17px/1 "Roboto Condensed",Arial,sans-serif;cursor:pointer;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.gate{transition:none}.open,.music.on button svg{animation:none}}
+@media(max-width:600px){.card{margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="leaf"><path d="M0 0 C7 -8 20 -9 34 0 C20 9 7 8 0 0Z"/></g>
+    <g id="flw"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.3" r="3.4"/><circle cx="-2.4" cy="3.3" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g>
+    <symbol id="branch" viewBox="0 0 150 190">
+      <path d="M130 188 C110 150 92 110 84 70 C80 48 80 26 86 6" fill="none" stroke="var(--leaf2)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M104 140 C84 128 64 126 44 132" fill="none" stroke="var(--leaf2)" stroke-width="1.2"/>
+      <g fill="var(--leaf)">
+        <use href="#leaf" transform="translate(118 162) rotate(-150) scale(1.2)"/><use href="#leaf" transform="translate(112 150) rotate(-35) scale(1.15)"/>
+        <use href="#leaf" transform="translate(100 124) rotate(-160) scale(1.15)"/><use href="#leaf" transform="translate(95 108) rotate(-40) scale(1.1)"/>
+        <use href="#leaf" transform="translate(88 86) rotate(-165) scale(1.05)"/><use href="#leaf" transform="translate(85 70) rotate(-45) scale(1.0)"/>
+        <use href="#leaf" transform="translate(82 50) rotate(-170) scale(.95)"/><use href="#leaf" transform="translate(82 36) rotate(-55) scale(.85)"/>
+        <use href="#leaf" transform="translate(84 20) rotate(-150) scale(.75)"/><use href="#leaf" transform="translate(86 7) rotate(-95) scale(.6)"/>
+      </g>
+      <g fill="var(--leaf2)">
+        <use href="#leaf" transform="translate(84 134) rotate(-170) scale(.9)"/><use href="#leaf" transform="translate(66 128) rotate(-200) scale(.85)"/><use href="#leaf" transform="translate(60 128) rotate(-150) scale(.8)"/>
+      </g>
+      <g fill="var(--flower)"><use href="#flw" transform="translate(44 132) scale(1.15)"/><use href="#flw" transform="translate(70 112) scale(.9)"/><use href="#flw" transform="translate(104 96) scale(.8)"/><use href="#flw" transform="translate(120 176) scale(1)"/></g>
+      <g fill="#fff"><circle cx="44" cy="132" r="1.6"/><circle cx="70" cy="112" r="1.3"/><circle cx="104" cy="96" r="1.2"/><circle cx="120" cy="176" r="1.4"/></g>
+    </symbol>
+    <symbol id="garland" viewBox="0 0 180 46">
+      <path d="M8 38 C50 30 130 30 172 38" fill="none" stroke="var(--leaf2)" stroke-width="1.4"/>
+      <g fill="var(--leaf)">
+        <use href="#leaf" transform="translate(22 36) rotate(-130)"/><use href="#leaf" transform="translate(36 34) rotate(-100)"/><use href="#leaf" transform="translate(52 33) rotate(-120)"/><use href="#leaf" transform="translate(68 32) rotate(-95)"/>
+        <use href="#leaf" transform="translate(158 36) rotate(-50)"/><use href="#leaf" transform="translate(144 34) rotate(-80)"/><use href="#leaf" transform="translate(128 33) rotate(-60)"/><use href="#leaf" transform="translate(112 32) rotate(-85)"/>
+      </g>
+      <g fill="var(--flower)"><use href="#flw" transform="translate(90 24) scale(1.2)"/><use href="#flw" transform="translate(76 18) scale(.8)"/><use href="#flw" transform="translate(104 18) scale(.8)"/></g>
+      <g fill="#fff"><circle cx="90" cy="24" r="1.7"/></g>
+    </symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path fill="#fff" d="M7 2h1.4v6.2h1V2h1.4v6.2h1V2h1.4v7a3 3 0 0 1-2.4 2.9V22H8.6V11.9A3 3 0 0 1 6.2 9V2H7Zm10.5 0C19.4 2 20 5 20 8.5c0 2.3-1 3.6-2.3 4V22h-2.2V2h2Z"/></symbol>
+    <symbol id="i-rings" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.8"><circle cx="9" cy="14" r="5.6"/><circle cx="15" cy="14" r="5.6"/></g><path fill="#fff" d="M10.5 3h3l1.4 2.2L12 8 9.1 5.2Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="gate" id="gate" role="dialog" aria-label="Mở thiệp cưới">
+  <div class="env">
+    <div class="mono">H<i>&amp;</i>T</div>
+    <div class="std">SAVE THE DATE</div>
+    <p class="names">Hoài Anh &amp; Văn Thịnh</p>
+    <p class="date">Chủ Nhật, ngày 20.12.2026</p>
+    <svg class="gar" aria-hidden="true"><use href="#garland"/></svg>
+    <button type="button" class="open" id="open">Chạm để mở thiệp</button>
+  </div>
+</div>
+
+<div class="music" id="music">
+  <span class="hint">Chạm để bật nhạc</span>
+  <button type="button" id="music-btn" aria-pressed="false" aria-label="Bật nhạc nền" title="Bật / tắt nhạc">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<main class="card">
+  <section class="sec cover" aria-label="Bìa thiệp">
+    <div class="mono">H<i>&amp;</i>T</div>
+    <div class="std">SAVE THE DATE</div>
+    <div class="arch">
+      <div class="line"></div>
+      <div class="ph"><img src="anh_cuoi.jpg" alt="Ảnh cưới của Văn Thịnh và Hoài Anh" width="1100" height="1467"></div>
+      <svg class="br l" viewBox="0 0 150 190" aria-hidden="true"><use href="#branch"/></svg>
+      <svg class="br r" viewBox="0 0 150 190" aria-hidden="true"><use href="#branch"/></svg>
+    </div>
+    <p class="names">Hoài Anh &amp; Văn Thịnh</p>
+    <div class="fam">
+      <div><b>NHÀ GÁI</b>Ông Võ Duy Hòa<br>Bà Nguyễn Thị Huyền</div>
+      <div class="bar"></div>
+      <div><b>NHÀ TRAI</b>Ông Nguyễn Văn Minh<br>Bà Nguyễn Thị Xuân</div>
+    </div>
+    <p class="date">Chủ Nhật, ngày 20.12.2026</p>
+    <p class="lunar">(Tức ngày 12 tháng 11 năm Bính Ngọ)</p>
+  </section>
+
+  <section class="sec alt" aria-label="Thời gian và địa điểm">
+    <h2>Trân trọng kính mời</h2>
+    <p class="lead">Tới dự bữa cơm thân mật, chung vui cùng gia đình chúng tôi</p>
+    <div class="tl">
+      <div class="it">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fork"/></svg></span>
+        <div>
+          <h3><span>09:30</span> | Tiệc Cơm Thân Mật</h3>
+          <p>Babylon Wedding – 90 Phan Đình Phùng, Đan Phượng, Hà Nội</p>
+          <a class="btn" href="https://maps.google.com/?q=Babylon+Wedding+90+Phan+Dinh+Phung+Dan+Phuong+Ha+Noi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Chỉ đường tiệc cưới</a>
+        </div>
+      </div>
+      <div class="it">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rings"/></svg></span>
+        <div>
+          <h3><span>15:00</span> | Lễ Thành Hôn</h3>
+          <p>Tại Tư Gia NHÀ TRAI – Số 7 ngách 42/5, Yên Sở 1, Dương Hòa, Hà Nội</p>
+          <a class="btn" href="https://maps.google.com/?q=So+7+ngach+42%2F5+Yen+So+1+Duong+Hoa+Ha+Noi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Chỉ đường tư gia nhà trai</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-label="Lịch và đếm ngược">
+    <h2>Tháng 12.2026</h2>
+    <div class="grid" id="grid"></div>
+    <div class="cd" id="cd">
+      <div><b id="cd-d">–</b><span>ngày</span></div>
+      <div><b id="cd-h">–</b><span>giờ</span></div>
+      <div><b id="cd-m">–</b><span>phút</span></div>
+      <div><b id="cd-s">–</b><span>giây</span></div>
+    </div>
+    <p class="cdnote" id="cdnote">đến giờ tiệc cưới</p>
+  </section>
+
+  <img class="photo" src="anh_cuoi.jpg" alt="Văn Thịnh và Hoài Anh" width="1100" height="1467" loading="lazy">
+
+  <section class="sec alt thanks" aria-label="Lời cảm ơn">
+    <p>Sự hiện diện của Quý vị là niềm vinh hạnh<br>cho gia đình chúng tôi!</p>
+    <svg class="gar" aria-hidden="true"><use href="#garland"/></svg>
+  </section>
+
+  <footer class="foot">
+    <div class="mono" style="font-size:40px">H<i>&amp;</i>T</div>
+    <p class="names" style="margin-top:8px">Hoài Anh &amp; Văn Thịnh</p>
+    Chủ Nhật, 20.12.2026
+    <span class="credit">Nhạc nền: Canon in D (Pachelbel), tiếng hộp nhạc</span>
+  </footer>
+</main>
+
+<script>
+{
+  const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f3a5f" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.8 1.3 5.4 3.2 1.6-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21Z"/></svg>';
+  let html = ['T2','T3','T4','T5','T6','T7','CN'].map(h => '<div class="h">' + h + '</div>').join('');
+  const lead = (new Date(2026, 11, 1).getDay() + 6) % 7;
+  for (let i = 0; i < lead; i++) html += '<div></div>';
+  for (let d = 1; d <= 31; d++) {
+    const cn = (lead + d - 1) % 7 === 6;
+    html += d === 20
+      ? '<div class="on" aria-label="Ngày cưới 20">' + heart + '<span>20</span></div>'
+      : '<div' + (cn ? ' class="cn"' : '') + '>' + d + '</div>';
+  }
+  document.getElementById('grid').innerHTML = html;
+
+  const target = Date.UTC(2026, 11, 20, 2, 30, 0); // 09:30 giờ Việt Nam
+  const el = k => document.getElementById('cd-' + k);
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    let s = Math.floor((target - Date.now()) / 1000);
+    if (s <= 0) {
+      document.getElementById('cd').style.display = 'none';
+      document.getElementById('cdnote').textContent = 'Cảm ơn Quý vị đã chung vui cùng gia đình chúng tôi.';
+      clearInterval(timer);
+      return;
+    }
+    el('d').textContent = Math.floor(s / 86400); s %= 86400;
+    el('h').textContent = pad(Math.floor(s / 3600)); s %= 3600;
+    el('m').textContent = pad(Math.floor(s / 60));
+    el('s').textContent = pad(s % 60);
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+}
+{
+  // Nhạc nền: Canon in D (Pachelbel, nhạc cổ điển hết bản quyền), tự tổng hợp tiếng hộp nhạc bằng Web Audio
+  const box = document.getElementById('music');
+  const btn = document.getElementById('music-btn');
+  const BEAT = 0.9;
+  const bass = [50, 45, 47, 42, 43, 38, 43, 45];       // D A B F# G D G A
+  const third = [4, 4, 3, 3, 4, 4, 4, 4];              // Bm, F#m là hợp âm thứ
+  const melody = [
+    [2, '78 76 74 73 71 69 71 73'],
+    [2, '74 73 71 69 67 66 67 64'],
+    [1, '62 66 69 67 66 62 66 64 62 59 62 69 67 71 69 67'],
+    [1, '66 62 64 61 62 66 69 69 71 67 69 66 62 74 74 73'],
+    [0.5, '74 73 74 62 61 69 64 66 62 74 73 71 73 78 81 83 79 78 76 79 78 76 74 73 71 69 67 66 64 67 66 64']
+  ];
+  const song = [];
+  const SECS = melody.length + 1;                      // đoạn 0 là dạo đầu
+  for (let s = 0; s < SECS; s++) {
+    const t0 = s * 16;
+    bass.forEach((r, i) => {
+      const t = t0 + i * 2;
+      song.push({ t, m: r, v: 0.32, d: 3 });
+      [r + 12, r + 19, r + 24, r + 12 + third[i]].forEach((m, k) => song.push({ t: t + k * 0.5, m, v: 0.1, d: 1.6 }));
+    });
+    if (s > 0) {
+      const [len, notes] = melody[s - 1];
+      notes.split(' ').forEach((n, k) => song.push({ t: t0 + k * len, m: +n, v: 0.42, d: Math.min(3, Math.max(1.4, len * BEAT * 1.6)) }));
+    }
+  }
+  song.sort((a, b) => a.t - b.t);
+  const TOTAL = SECS * 16;
+  const LOOP_FROM = song.findIndex(e => e.t >= 16);
+
+  let ctx = null, master = null, base = 0, idx = 0, sched = null, playing = false, started = false;
+
+  const build = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.connect(ctx.destination);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 5200;
+    lp.connect(comp);
+    master = ctx.createGain();
+    master.gain.value = 0.5;
+    master.connect(lp);
+    const len = Math.floor(ctx.sampleRate * 2.6);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const ch = ir.getChannelData(c);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+    }
+    const verb = ctx.createConvolver();
+    verb.buffer = ir;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.3;
+    master.connect(verb); verb.connect(wet); wet.connect(lp);
+  };
+
+  const note = (m, t, v, dur) => {
+    const f = 440 * 2 ** ((m - 69) / 12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(master);
+    [[1, 1], [2, 0.28], [4.02, 0.07]].forEach(([h, a]) => {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.frequency.value = f * h;
+      og.gain.setValueAtTime(a, t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + dur / h);
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  };
+
+  const pump = () => {
+    const ahead = ctx.currentTime + 0.3;
+    while (base + song[idx].t * BEAT < ahead) {
+      const e = song[idx];
+      note(e.m, Math.max(ctx.currentTime, base + e.t * BEAT), e.v, e.d);
+      idx++;
+      if (idx >= song.length) { base += (TOTAL - 16) * BEAT; idx = LOOP_FROM; }
+    }
+  };
+
+  const setUi = () => {
+    box.classList.toggle('on', playing);
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', playing ? 'Tắt nhạc nền' : 'Bật nhạc nền');
+  };
+
+  // Tự bật nhạc khi mở thiệp; trình duyệt chặn phát tiếng trước lần chạm đầu
+  // thì nhạc bật ngay ở lần chạm / bấm đầu tiên vào bất kỳ chỗ nào.
+  let begun = false;
+  const play = () => {
+    try {
+      if (!ctx) build();
+      const r = ctx.resume();
+      const go = () => {
+        if (ctx.state !== 'running') { setUi(); return; }
+        if (!begun) { begun = true; base = ctx.currentTime + 0.15; }
+        started = playing = true;
+        clearInterval(sched);
+        sched = setInterval(pump, 60);
+        pump();
+        setUi();
+      };
+      r && r.then ? r.then(go, go) : go();
+    } catch (err) { playing = false; setUi(); }
+  };
+  const pause = () => {
+    started = true;
+    playing = false;
+    clearInterval(sched);
+    if (ctx) ctx.suspend();
+    setUi();
+  };
+
+  btn.addEventListener('click', e => { e.stopPropagation(); playing ? pause() : play(); });
+  const firstTouch = e => { if (!started && !btn.contains(e.target)) play(); };
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, firstTouch, { passive: true }));
+  play();
+
+  // Bìa mở thiệp: trình duyệt điện thoại không cho phát tiếng trước lần chạm đầu,
+  // nên chạm mở thiệp chính là lúc bật nhạc.
+  const gate = document.getElementById('gate');
+  document.body.classList.add('locked');
+  const openCard = () => {
+    if (gate.classList.contains('gone')) return;
+    if (!playing) play();
+    gate.classList.add('gone');
+    document.body.classList.remove('locked');
+    window.scrollTo(0, 0);
+  };
+  gate.addEventListener('click', openCard);
+  gate.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openCard(); });
+  document.getElementById('open').focus({ preventScroll: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx || !playing) return;
+    document.hidden ? ctx.suspend() : ctx.resume();
+  });
+}
+</script>
+</body>
+</html>

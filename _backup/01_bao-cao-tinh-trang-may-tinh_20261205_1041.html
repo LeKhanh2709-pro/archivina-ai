@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo tình trạng máy tính – DESKTOP-8DGESB2</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #222; line-height: 1.45; }
+  h1 { font-size: 19pt; margin: 0 0 4px; }
+  h2 { font-size: 12.5pt; margin: 18px 0 8px; padding-bottom: 3px; border-bottom: 1.5px solid #222; }
+  .meta { color: #444; margin-bottom: 12px; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; }
+  .box { border: 1px solid #c0392b; background: #fdeeee; padding: 10px 12px; margin: 10px 0 6px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.8pt; }
+  th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #e6e6e6; }
+  td.c, th.c { text-align: center; }
+  tr.tong td { background: #e6e6e6; font-weight: bold; }
+  .red { color: #c0392b; font-weight: bold; }
+  .note { font-size: 9pt; color: #555; }
+  ul { margin: 4px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .keep { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Báo cáo tình trạng máy tính – sập máy / màn hình xanh</h1>
+<div class="meta">Máy: <b>DESKTOP-8DGESB2</b> · Ngày lập: 05/12/2026 · Nguồn dữ liệu: Nhật ký hệ thống Windows
+(Event Viewer → System, từ 15/11/2025 là ngày cũ nhất còn lưu) và thông tin phần cứng do Windows báo</div>
+
+<div class="box">
+<b>Tóm tắt:</b> Từ 15/11/2025 đến 05/12/2026 máy <b>tắt đột ngột 32 lần</b>, trong đó <b>8 lần màn hình xanh (BSOD)</b>
+có ghi mã lỗi; <b>5/8 lần là mã 0x101 (CLOCK_WATCHDOG_TIMEOUT)</b> và cả 5 lần đều chỉ cùng một luồng xử lý (số 8) bị treo.
+Bộ vi xử lý tự báo <b>125 lỗi phần cứng (WHEA)</b>, trong đó <b>15 bản ghi "nghiêm trọng" (fatal)</b>; 109 lỗi đã tự sửa
+(Internal parity error, Translation Lookaside Buffer Error) <b>đều nằm ở cùng một nhân CPU (APIC ID 32)</b>.
+Lỗi tăng mạnh từ 07/2026. CPU đã có bản vá microcode mới nhất của Intel (<b>0x12B</b>) nhưng lỗi vẫn tiếp diễn.<br>
+<b>Đề nghị: kiểm tra và bảo hành / đổi CPU Intel Core i9-14900K.</b>
+</div>
+
+<h2>1. Thông tin máy</h2>
+<table>
+<tr><th style="width:32%">Thành phần</th><th>Thông số</th></tr>
+<tr><td>CPU</td><td>Intel Core i9-14900K (24 nhân / 32 luồng) – microcode <b>0x12B</b></td></tr>
+<tr><td>Bo mạch chủ</td><td>ASUS PRIME Z790-P – BIOS <b>1805</b> (ngày phát hành 30/10/2024)</td></tr>
+<tr><td>RAM</td><td>2 × 16 GB Corsair CMH32GX5M2B5600C40 – đang chạy <b>4800 MT/s</b> (mặc định, không bật XMP)</td></tr>
+<tr><td>Card đồ hoạ</td><td>NVIDIA GeForce RTX 4060 – driver 32.0.15.8108 (ngày 15/08/2025)</td></tr>
+<tr><td>Ổ cứng 1 (C:)</td><td>Samsung SSD 990 EVO Plus 1TB (NVMe) – Windows báo: Healthy – còn trống ~372 GB</td></tr>
+<tr><td>Ổ cứng 2 (D:)</td><td>Samsung SSD 860 EVO 500GB (SATA) – Windows báo: Healthy – còn trống ~157 GB</td></tr>
+<tr><td>Hệ điều hành</td><td>Windows 10 Pro 22H2 (10.0.19045), cài 21/08/2025; bản cập nhật bảo mật gần nhất 13/09/2026</td></tr>
+<tr><td>Chỉ số ổn định (Reliability Monitor)</td><td><b class="red">2,5 / 10</b> (05/12/2026)</td></tr>
+</table>
+
+<h2>2. Danh sách các lần màn hình xanh (BSOD)</h2>
+<p class="note">"Sập lúc" = lần cuối Windows còn ghi nhận máy chạy (sự kiện 6008); "Ghi nhận" = lúc Windows báo lỗi sau khi khởi động lại.</p>
+<table>
+<tr><th class="c">#</th><th>Sập lúc</th><th>Ghi nhận</th><th>Mã lỗi</th><th>Tên lỗi</th><th>Ghi chú</th></tr>
+<tr><td class="c">1</td><td>15/11/2025 12:56</td><td>15/11/2025 13:22</td><td>0x00000133</td><td>DPC_WATCHDOG_VIOLATION</td><td>–</td></tr>
+<tr><td class="c">2</td><td>22/12/2025 16:54</td><td>22/12/2025 17:32</td><td>0x0000000A</td><td>IRQL_NOT_LESS_OR_EQUAL</td><td>–</td></tr>
+<tr><td class="c">3</td><td>06/07/2026 11:32</td><td>06/07/2026 11:45</td><td class="red">0x00000101</td><td>CLOCK_WATCHDOG_TIMEOUT</td><td>luồng số 8 treo</td></tr>
+<tr><td class="c">4</td><td>17/07/2026 20:58</td><td>18/07/2026 08:35</td><td class="red">0x00000101</td><td>CLOCK_WATCHDOG_TIMEOUT</td><td>luồng số 8; không ghi được dump; CPU báo lỗi fatal</td></tr>
+<tr><td class="c">5</td><td>15/10/2026 09:36</td><td>15/10/2026 09:49</td><td class="red">0x00000101</td><td>CLOCK_WATCHDOG_TIMEOUT</td><td>luồng số 8; không ghi được dump; CPU báo lỗi fatal</td></tr>
+<tr><td class="c">6</td><td>05/11/2026 14:19</td><td>05/11/2026 14:49</td><td class="red">0x00000101</td><td>CLOCK_WATCHDOG_TIMEOUT</td><td>luồng số 8; không ghi được dump; CPU báo lỗi fatal</td></tr>
+<tr><td class="c">7</td><td>18/11/2026 12:23</td><td>18/11/2026 12:30</td><td class="red">0x00000101</td><td>CLOCK_WATCHDOG_TIMEOUT</td><td>luồng số 8 treo</td></tr>
+<tr><td class="c">8</td><td>02/12/2026 14:51</td><td>02/12/2026 15:20</td><td>0x00000001</td><td>APC_INDEX_MISMATCH</td><td>–</td></tr>
+</table>
+<p><b>0x101 (CLOCK_WATCHDOG_TIMEOUT)</b> nghĩa là một luồng của CPU ngừng phản hồi. Cả 5 lần đều là <b>cùng luồng số 8</b>
+(tham số thứ 4 của mã lỗi = 0x8), tức lỗi lặp lại ở cùng một chỗ trong CPU chứ không ngẫu nhiên.
+3 lần (18/07, 15/10, 05/11) Windows không ghi được file dump và ngay khi khởi động lại CPU báo "fatal hardware error".
+Không lần nào Windows ghi một driver / phần mềm cụ thể là nguyên nhân.</p>
+
+<p><b>24 lần tắt đột ngột khác không có màn hình xanh</b> (Kernel-Power 41, không mã lỗi):</p>
+<ul>
+<li>20 lần máy ngừng vào <b>buổi tối, khoảng 19:30 – 22:10</b>, đa số quanh 21:30 – 21:45, máy chỉ chạy lại sáng hôm sau
+(dày nhất 11/2026: 03, 04, 10, 12, 13, 14, 16, 17, 18, 28/11). Giờ giấc đều đặn như vậy giống <b>mất điện / ngắt nguồn buổi tối</b>
+hơn là lỗi máy (<i>Cần xác nhận lại</i>: buổi tối có cắt điện toà nhà / tắt ổ cắm không).</li>
+<li>4 lần ban ngày, không mã lỗi: 12/02/2026 16:59, 12/02/2026 19:02, 29/04/2026 15:52, 03/09/2026 08:16
+(có thể treo cứng hoặc mất điện – <i>Cần xác nhận lại</i>).</li>
+</ul>
+
+<div class="keep">
+<h2>3. Lỗi phần cứng do CPU tự báo (WHEA-Logger)</h2>
+<table>
+<tr><th>Tháng</th><th class="c">Tổng</th><th class="c">Fatal (nghiêm trọng)</th><th class="c">Internal parity error</th><th class="c">TLB error</th></tr>
+<tr><td>11/2025</td><td class="c">1</td><td class="c red">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>12/2025</td><td class="c">1</td><td class="c red">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>01/2026</td><td class="c">1</td><td class="c red">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>02/2026</td><td class="c">2</td><td class="c red">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>03/2026</td><td class="c">2</td><td class="c red">1</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td>04/2026</td><td class="c">1</td><td class="c red">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>05/2026</td><td class="c">1</td><td class="c red">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>06/2026</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">1</td></tr>
+<tr><td>07/2026</td><td class="c">9</td><td class="c red">2</td><td class="c">0</td><td class="c">7</td></tr>
+<tr><td>08/2026</td><td class="c">20</td><td class="c red">1</td><td class="c">4</td><td class="c">15</td></tr>
+<tr><td>09/2026</td><td class="c">6</td><td class="c red">2</td><td class="c">0</td><td class="c">4</td></tr>
+<tr><td>10/2026</td><td class="c">59</td><td class="c red">2</td><td class="c">54</td><td class="c">3</td></tr>
+<tr><td>11/2026</td><td class="c">20</td><td class="c red">1</td><td class="c">18</td><td class="c">1</td></tr>
+<tr><td>12/2026 (đến 05/12)</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">1</td></tr>
+<tr class="tong"><td>Tổng</td><td class="c">125</td><td class="c">15</td><td class="c">77</td><td class="c">32</td></tr>
+</table>
+<p class="note">02/2026 có 1 bản ghi thông tin (không thuộc các loại trên). Ngày 29/10/2026 09:05 – 09:06 CPU báo liên tiếp
+<b>54 lỗi Internal parity</b> trong 2 phút. Nguồn báo lỗi: "Processor Core – Corrected Machine Check". Nhân bị lỗi (APIC ID):
+<b>100 % là 32</b> (109/109 lỗi có ghi nhân). 3 bản ghi fatal (18/07, 15/10, 05/11) được ghi ngay lúc khởi động lại sau
+màn hình xanh 0x101; 12 bản ghi fatal còn lại không trùng lần sập nào, nội dung chưa giải mã được (<i>Cần xác nhận lại</i>).</p>
+</div>
+
+<h2>4. Lỗi khác ghi nhận được</h2>
+<ul>
+<li><b>Card đồ hoạ:</b> 10 lần driver màn hình bị treo và tự khởi động lại (sự kiện 4101), chủ yếu 07 – 08/2026, lần cuối 02/11/2026;
+kèm 29 lỗi <code>nvlddmkm</code> (153) cùng thời điểm. Không lần nào dẫn tới màn hình xanh.</li>
+<li><b>Ổ cứng:</b> không có lỗi đọc / ghi đĩa (disk, Ntfs, stornvme); 6 lỗi "không tạo được file dump" (volmgr 161) đều rơi vào 3 lần sập 0x101.</li>
+<li><b>Hệ điều hành:</b> Windows 10 – bản cập nhật bảo mật gần nhất 13/09/2026, gần 3 tháng chưa có bản mới.</li>
+</ul>
+
+<h2>5. Nhận định</h2>
+<ul>
+<li><b>Nguyên nhân chính (khả năng cao): CPU i9-14900K bị suy giảm, tập trung ở một nhân.</b> Lỗi do chính CPU ghi nhận ở mức phần cứng,
+phần mềm không tạo ra được. Mọi lỗi đã sửa đều ở nhân APIC 32, mọi lần 0x101 đều là luồng số 8 – theo cách Windows đánh số
+(luồng các nhân P trước) thì luồng số 8 chính là nhân APIC 32 (<i>Cần xác nhận lại</i>). Mã 0x101 là dấu hiệu điển hình của
+dòng Core thế hệ 13/14 bị suy giảm do điện áp cao mà Intel đã công bố. Bản vá microcode 0x12B chỉ ngăn suy giảm thêm,
+<b>không sửa được CPU đã bị ảnh hưởng</b>. Máy này đã có 0x12B nhưng lỗi vẫn tăng (07 – 11/2026).</li>
+<li><b>Mất điện buổi tối:</b> phần lớn các lần tắt đột ngột (20/32) xảy ra đều đặn khoảng 21:30, không mã lỗi – nhiều khả năng
+do nguồn điện chứ không do CPU (<i>Cần xác nhận lại</i>).</li>
+<li><b>Ít khả năng do:</b> RAM (chạy tốc độ mặc định, không ép xung), ổ cứng (Healthy, không lỗi đọc ghi), Revit / AutoCAD /
+Claude / phần mềm thường (không bao giờ được Windows ghi là driver gây lỗi). Lỗi card đồ hoạ có thể là hệ quả của CPU lỗi
+hoặc của driver (<i>Cần xác nhận lại</i>).</li>
+<li class="note">Đây là nhận định từ nhật ký Windows, chưa phải kết luận của kỹ thuật viên. Chưa phân tích file dump
+(<i>Cần xác nhận lại</i>).</li>
+</ul>
+
+<h2>6. Đề nghị</h2>
+<ul>
+<li><b>Kiểm tra và bảo hành / đổi CPU</b> theo chính sách bảo hành mở rộng của Intel cho Core thế hệ 13/14
+(ngày mua và điều kiện bảo hành: <i>Cần xác nhận lại</i>).</li>
+<li>Trong lúc chờ: trong BIOS chọn cấu hình <b>"Intel Default Settings"</b>; kiểm tra bản BIOS mới hơn bản 1805 cho
+ASUS PRIME Z790-P (có bản mới hay không: <i>Cần xác nhận lại</i>). Lưu file thường xuyên khi làm Revit / AutoCAD.</li>
+<li>Kiểm tra nguồn điện buổi tối (UPS / cắt điện toà nhà) nếu máy được để chạy qua đêm.</li>
+<li>Có thể gửi kèm file dump (<code>C:\Windows\MEMORY.DMP</code> – chỉ còn bản của lần sập gần nhất, và thư mục
+<code>C:\Windows\Minidump\</code>) cùng báo cáo này để kỹ thuật viên phân tích.</li>
+</ul>
+
+</body>
+</html>
